@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steam Achievement Popup</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.achievement {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+
+    width: 340px;
+    min-height: 95px;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 12px 16px;
+
+    background: linear-gradient(110deg, #202d39, #17212b);
+    border: 1px solid #405363;
+    border-radius: 4px;
+
+    box-shadow:
+        0 5px 25px rgba(0,0,0,0.65),
+        inset 0 1px rgba(255,255,255,0.06);
+
+    color: #c7d5e0;
+
+    transform: translateX(calc(100% + 40px));
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.achievement.show {
+    transform: translateX(0);
+}
+
+.icon {
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(145deg, #e8b84b, #a66c18);
+    border: 2px solid #f5d47a;
+    border-radius: 5px;
+
+    box-shadow: 0 0 15px rgba(226,170,55,0.3);
+    font-size: 34px;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.label {
+    color: #66c0f4;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.name {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.description {
+    color: #8f98a0;
+    font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="achievement" id="achievement">
+    <div class="icon">🏆</div>
+
+    <div class="content">
+        <div class="label">Achievement Unlocked!</div>
+        <div class="name" id="achievement-name">First Steps</div>
+        <div class="description" id="achievement-description">
+            You unlocked your first achievement.
+        </div>
+    </div>
+</div>
+
+<script>
+const achievement = document.getElementById("achievement");
+
+let hideTimeout = null;
+
+function showAchievement(name, description) {
+
+    document.getElementById("achievement-name").textContent =
+        name || "Achievement";
+
+    document.getElementById("achievement-description").textContent =
+        description || "You unlocked an achievement.";
+
+    clearTimeout(hideTimeout);
+
+    achievement.classList.remove("show");
+
+    void achievement.offsetWidth;
+
+    achievement.classList.add("show");
+
+    hideTimeout = setTimeout(() => {
+        achievement.classList.remove("show");
+    }, 5000);
+}
+
+// Listen for messages from the other HTML page
+window.addEventListener("storage", (event) => {
+
+    if (event.key !== "achievement_event" || !event.newValue) {
+        return;
+    }
+
+    try {
+        const data = JSON.parse(event.newValue);
+
+        showAchievement(data.name, data.description);
+
+    } catch (error) {
+        console.error("Invalid achievement event:", error);
+    }
+});
+
+</script>
+
+</body>
+</html>

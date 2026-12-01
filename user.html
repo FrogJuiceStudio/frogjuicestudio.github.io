@@ -2,53 +2,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JSON Uploader</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-     
-  </style>
+    <style>
+        body {
+            background: #ffffff;
+            color: #000000;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        button, input {
+            padding: 8px;
+            margin: 5px 0;
+            color: #000000;
+        }
+
+        #username-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #test-value {
+            margin: 0;
+        }
+
+        #edit-username-button {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+
+        #edit-username-button:hover {
+            opacity: 0.6;
+        }
+
+        #upload-panel {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px solid #cccccc;
+        }
+    </style>
 </head>
 
-    <body>
+<body>
 
-    <div id="json-uploader">
+    <div id="username-container">
+        <p id="test-value">Loading...</p>
 
-        <div id="upload-panel">
-
-            <button id="close-upload">&times;</button>
-
-            <h3>Upload JSON</h3>
-
-            <input
-                type="file"
-                id="json-file"
-                accept=".json,application/json"
-            >
-
-            <button id="process-json">
-                Upload JSON
-            </button>
-
-            <p id="upload-status"></p>
-
-            <pre id="json-preview"></pre>
-
-        </div>
-
-        <button id="upload-toggle">
-            + JSON Upload
+        <button
+            id="edit-username-button"
+            title="Change username"
+            aria-label="Change username"
+            type="button"
+        >
+            ✏️
         </button>
-
     </div>
-    </body>
+
+    <button id="upload-toggle">Upload JSON</button>
+    <button id="download-button">Download JSON</button>
+    <button id="clear-storage-button">Clear Local Storage</button>
+
+    <div id="upload-panel" hidden>
+        <input type="file" id="json-file" accept=".json,application/json">
+        <button id="process-json">Load File</button>
+        <p id="upload-status"></p>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "application_json_data";
+        const TEMPLATE_PATH = "json/template.json";
+
+        let jsonData = null;
+
+        const testValue = document.getElementById("test-value");
+        const uploadPanel = document.getElementById("upload-panel");
+        const jsonFile = document.getElementById("json-file");
+        const uploadStatus = document.getElementById("upload-status");
+
+        // Always load data from localStorage first.
+        // If it doesn't exist, load the template and save it.
+        async function initializeJson() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+
+            if (savedData !== null) {
+                try {
+                    jsonData = JSON.parse(savedData);
+                    updateDisplay();
+                    return;
+                } catch (error) {
+                    console.warn("Invalid localStorage JSON. Loading template.");
+                }
+            }
+
+            try {
+                const response = await fetch(TEMPLATE_PATH);
+
+                if (!response.ok) {
+                    throw new Error("Could not load template JSON.");
+                }
+
+                jsonData = await response.json();
+
+                saveJsonData();
+                updateDisplay();
+
+            } catch (error) {
+                console.error(error);
+                testValue.textContent = "Could not load JSON.";
+            }
+        }
+
+        // Save JSON data to localStorage
+        function saveJsonData() {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(jsonData)
+            );
+        }
+
+        // Update displayed username
+        function updateDisplay() {
+            testValue.textContent =
+                jsonData?.username ?? "Property 'username' not found";
+        }
+
+        // Change username
+        document.getElementById("edit-username-button")
+            .addEventListener("click", () => {
+
+                if (!jsonData) {
+                    alert("No JSON data available.");
+                    return;
+                }
+
+                const currentUsername = jsonData.username ?? "";
+
+                const newUsername = prompt(
+                    "Enter your new username:",
+                    currentUsername
+                );
+
+                if (newUsername === null) {
+                    return;
+                }
+
+                const trimmedUsername = newUsername.trim();
+
+                if (!trimmedUsername) {
+                    alert("Username cannot be empty.");
+                    return;
+                }
+
+                jsonData.username = trimmedUsername;
+
+                saveJsonData();
+                updateDisplay();
+            });
+
+        // Toggle upload panel
+        document.getElementById("upload-toggle")
+            .addEventListener("click", () => {
+                uploadPanel.hidden = !uploadPanel.hidden;
+            });
+
+        // Load JSON file
+        document.getElementById("process-json")
+            .addEventListener("click", async () => {
+
+                const file = jsonFile.files[0];
+
+                if (!file) {
+                    uploadStatus.textContent = "Please select a JSON file.";
+                    return;
+                }
+
+                try {
+                    const text = await file.text();
+                    const parsedData = JSON.parse(text);
+
+                    if (
+                        parsedData === null ||
+                        typeof parsedData !== "object" ||
+                        Array.isArray(parsedData)
+                    ) {
+                        throw new Error("JSON must contain an object.");
+                    }
+
+                    jsonData = parsedData;
+
+                    saveJsonData();
+                    updateDisplay();
+
+                    uploadStatus.textContent = "JSON loaded successfully!";
+
+                } catch (error) {
+                    uploadStatus.textContent = "Invalid JSON file.";
+                }
+            });
+
+        // Download JSON
+        document.getElementById("download-button")
+            .addEventListener("click", () => {
+
+                // Trigger achievement popup in the other HTML page
+                localStorage.setItem("achievement_event", JSON.stringify({
+                    id: Date.now(),
+                    name: "First Steps",
+                    description: "You unlocked your first achievement."
+                }));
+
+                const savedData = localStorage.getItem(STORAGE_KEY);
+
+                if (savedData === null) {
+                    alert("No JSON data available.");
+                    return;
+                }
+
+                const blob = new Blob([savedData], {
+                    type: "application/json"
+                });
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "data.json";
+                link.click();
+
+                URL.revokeObjectURL(url);
+            });
+
+        // Clear saved JSON data
+        document.getElementById("clear-storage-button")
+            .addEventListener("click", () => {
+
+                if (confirm("Are you sure you want to clear your saved JSON data?")) {
+
+                    localStorage.removeItem(STORAGE_KEY);
+
+                    jsonData = null;
+                    updateDisplay();
+
+                    uploadStatus.textContent = "";
+                    jsonFile.value = "";
+
+                    alert("Saved JSON data cleared! Reload the page to restore the template.");
+                }
+            });
+
+        // Initialize on every page load
+        initializeJson();
+
+    </script>
+
+</body>
 </html>
-
-
-<!-- CSS -->
-<link href="css/user.css" rel="stylesheet">
-
-<!-- JAVASCRIPT -->
-<script src="js/user.js"></script>
-
