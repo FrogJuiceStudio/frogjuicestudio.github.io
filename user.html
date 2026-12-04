@@ -127,11 +127,10 @@
             );
         }
 
-        // Update displayed username
         function updateDisplay() {
             testValue.textContent =
                 jsonData?.username ?? "Property 'username' not found";
-        }
+        };
 
         // Change username
         document.getElementById("edit-username-button")
@@ -211,13 +210,6 @@
         document.getElementById("download-button")
             .addEventListener("click", () => {
 
-                // Trigger achievement popup in the other HTML page
-                localStorage.setItem("achievement_event", JSON.stringify({
-                    id: Date.now(),
-                    name: "First Steps",
-                    description: "You unlocked your first achievement."
-                }));
-
                 const savedData = localStorage.getItem(STORAGE_KEY);
 
                 if (savedData === null) {
@@ -242,20 +234,17 @@
         // Clear saved JSON data
         document.getElementById("clear-storage-button")
             .addEventListener("click", () => {
-
-                if (confirm("Are you sure you want to clear your saved JSON data?")) {
-
-                    localStorage.removeItem(STORAGE_KEY);
-
-                    jsonData = null;
-                    updateDisplay();
-
-                    uploadStatus.textContent = "";
-                    jsonFile.value = "";
-
-                    alert("Saved JSON data cleared! Reload the page to restore the template.");
-                }
+                ClearStorage();
             });
+
+        function ClearStorage(){
+            console.log("ClearStorage!!");
+            localStorage.removeItem(STORAGE_KEY);
+            jsonData = null;
+            updateDisplay();
+            uploadStatus.textContent = "";
+            jsonFile.value = "";
+        }
 
         // Initialize on every page load
         initializeJson();

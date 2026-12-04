@@ -111,6 +111,12 @@ html, body {
         </div>
     </div>
 </div>
+<button onclick="showAchievement(
+    'First Steps',
+    'You unlocked your first achievement.'
+)">
+    🏆 Test Achievement
+</button>
 
 <script>
 const achievement = document.getElementById("achievement");
@@ -140,7 +146,6 @@ function showAchievement(name, description) {
 
 // Listen for messages from the other HTML page
 window.addEventListener("storage", (event) => {
-
     if (event.key !== "achievement_event" || !event.newValue) {
         return;
     }
