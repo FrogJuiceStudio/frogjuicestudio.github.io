@@ -27,49 +27,185 @@
         border: 1px solid #555;
         border-radius: 6px;
         cursor: pointer;
+        transition: background 0.15s;
     }
 
     .debug-btn:hover {
         background: #555;
+    }
+
+    .debug-btn.clicked {
+        background: #16803c;
+        border-color: #22cc66;
+    }
+
+    /* Developer Console */
+
+    #dev-console {
+        background: #111;
+        border: 1px solid #444;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #console-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 10px;
+        background: #292929;
+        color: white;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    #clear-console {
+        background: #444;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 5px 9px;
+        cursor: pointer;
+    }
+
+    #clear-console:hover {
+        background: #666;
+    }
+
+    #console-output {
+        height: 200px;
+        overflow-y: auto;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-family: monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .console-entry {
+        padding: 5px;
+        border-bottom: 1px solid #292929;
+        color: #ddd;
+        white-space: pre-wrap;
+    }
+
+    .console-log {
+        color: #ddd;
+    }
+
+    .console-info {
+        color: #6dbbff;
+    }
+
+    .console-warn {
+        color: #ffcc55;
+    }
+
+    .console-error {
+        color: #ff6666;
+        background: #331818;
+    }
+
+    .console-time {
+        color: #777;
+        margin-right: 7px;
     }
 </style>
 </head>
 <body>
 
 <div id="debug-panel">
-    <button class="debug-btn" onclick="TriggerAchievement()"></button>
-    <button class="debug-btn" onclick="TriggerAchievement2()"></button>
-    <button class="debug-btn" onclick="ClearStorage()"></button>
+
+    <!-- Developer Console (TOP) -->
+    <!-- <div id="dev-console">
+        <div id="console-header">
+            <span>Developer Console</span>
+            <button id="clear-console">Clear</button>
+        </div>
+        <div id="console-output">OUTPUT: </div>
+    </div> -->
+
+    <!-- Debug Buttons (BOTTOM) -->
+    <button class="debug-btn" data-action="TriggerAchievement"></button>
+    <button class="debug-btn" data-action="TriggerAchievement2"></button>
+    <button class="debug-btn" data-action="ClearStorage"></button>
 
 </div>
-
 
 <script type="module">
 import { CONFIG } from "./js/config.js";
 
-var debugPanel = document.getElementById("debug-panel")
+var debugPanel = document.getElementById("debug-panel");
 
 if(CONFIG.DebugEnabled){
     EnableDebugPanel();
     SetButtonTextContent();
+    SetButtonClickFeedback();
+    SetupButtonActions();
 }
 else{
-    debugPanel.remove();
+    RemoveDebugPanel();
 }
 
+
+
 // ______________________________________________________
-function EnableDebugPanel(){   
-    debugPanel.style = "display: flex;"
+// DEBUG PANEL
+
+function EnableDebugPanel(){
+    debugPanel.style.display = "flex";
+}
+
+function RemoveDebugPanel(){
+    debugPanel.remove();
 }
 
 function SetButtonTextContent(){
     document.querySelectorAll('.debug-btn').forEach(button => {
-        const match = button.getAttribute('onclick').match(/^(\w+)\s*\(/);
-        if (match) button.textContent = match[1];
+        button.textContent = button.dataset.action;
+    });
+}
+
+function SetButtonClickFeedback(){
+    document.querySelectorAll('.debug-btn').forEach(button => {
+        button.addEventListener("click", () => {
+            button.classList.add("clicked");
+
+            setTimeout(() => {
+                button.classList.remove("clicked");
+            }, 200);
+        });
     });
 }
 
 // ______________________________________________________
+// BUTTON ACTIONS
+
+function SetupButtonActions(){
+
+    document.querySelectorAll('.debug-btn').forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const actions = {
+                TriggerAchievement,
+                TriggerAchievement2,
+                ClearStorage
+            };
+
+            actions[button.dataset.action]?.();
+
+        });
+
+    });
+
+}
+
+// ______________________________________________________
+// DEBUG FUNCTIONS
 
 function TriggerAchievement() {
     localStorage.setItem("achievement_event", JSON.stringify({
@@ -77,21 +213,51 @@ function TriggerAchievement() {
         name: "First Steps",
         description: "You unlocked your first achievement."
     }));
+
 }
 
 function TriggerAchievement2() {
+
     localStorage.setItem("achievement_event", JSON.stringify({
         id: Date.now(),
         name: "Second Steps",
         description: "You unlocked your second achievement."
     }));
+
 }
 
 function ClearStorage() {
+
     window.parent.document
         .getElementById("userFrame")
         .contentWindow.ClearStorage();
+
 }
+
+
+// ______________________________________________________
+// DEV CONSOLE
+
+// function proxy(context, method, message){
+//     var consoleOutput = document.getElementById("console-output");
+
+//     return function(...args){
+//         if (consoleOutput) {
+//             consoleOutput.style.color = "white";
+//             consoleOutput.textContent += "\n>" + message + " " + args.join(" ");
+//         }
+
+//         method.apply(context, [message, ...args]);
+//     };
+// }
+
+// console.log = proxy(console, console.log, 'Log:');
+// console.log("example msg");
+
+// // Expose to parent
+// window.parent.DebugLog = function(...args){
+//     console.log(...args);
+// };
 
 </script>
 
