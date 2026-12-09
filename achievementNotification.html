@@ -124,6 +124,7 @@
         const container = document.getElementById("achievement-container");
         const achievementSound = new Audio("./sounds/achievement.wav");
         achievementSound.volume = 0.5;
+        achievementSound.preload = "auto";
 
 
         // CREATE ACHIEVEMENT
@@ -157,12 +158,17 @@
         // SHOW ACHIEVEMENT
 
         function showAchievement(name, description) {
-
-            // Play notification sound
-            achievementSound.currentTime = 0;
-            achievementSound.play().catch(error => {
-                console.warn("Could not play achievement sound:", error);
-            });
+            console.log("showAchievement");
+            
+            // PLAY ACHIEVEMENT SOUND
+            if (achievementSound.readyState >= 2) {
+                achievementSound.currentTime = 0;
+                achievementSound.play().catch(error => {
+                    console.warn("Achievement sound playback failed:", error);
+                });
+            } else {
+                achievementSound.load();
+            }
 
             // Capture current positions
             const existing = [...container.children];
