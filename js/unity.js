@@ -3,8 +3,6 @@ let isUnityActive = true;
 
 Start();
 function Start(){
-    var versionMsg = ":-O";
-    console.log("%c versionMsg >>> " + versionMsg, "color: lightcoral;");
     AddUnityEventListener();
     AddUnityGameListener();
 }

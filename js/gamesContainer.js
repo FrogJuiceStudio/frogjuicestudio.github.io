@@ -9,8 +9,6 @@ let tooltipGameId = "";
 
 Start();
 function Start(){
-    var versionMsg = ":-O";
-    console.log("%c versionMsg >>> " + versionMsg, "color: lightcoral;");
     SortGames();
     BuildGameContainer();
     InitCovers();
@@ -192,6 +190,16 @@ function BuildTooltipOptionsHTML(game){
         }
     }
 
+    if (true) {
+        options += `
+            <a class="game-tooltip-option"
+                onclick="document.getElementById('achievementsFrame').contentWindow.OnShowAchievements('${game.gameId}')">
+                <i class="bi bi-trophy"></i>
+                Achievements
+            </a>
+        `;
+    }
+
     if (game.steamPage) {
         options += `
             <a class="game-tooltip-option"
@@ -258,5 +266,11 @@ function RemoveExistingTooltip(){
         existingTooltip.remove();
         tooltipGameId = "";
     }
+}
+//#endregion
+
+//#region TOOLTIP INTERACTION
+function OnShowAchievements(gameId){
+    console.log("OnShowAchievements >>>>>>>>>>>>>>>>");
 }
 //#endregion

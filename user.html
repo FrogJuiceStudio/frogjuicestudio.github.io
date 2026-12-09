@@ -75,10 +75,12 @@
         <p id="upload-status"></p>
     </div>
 
-    <script>
-        const STORAGE_KEY = "application_json_data";
-        const TEMPLATE_PATH = "json/template.json";
+    <script type="module">
+        import { CONFIG } from "./js/config.js";
 
+        const STORAGE_KEY = CONFIG.STORAGE_KEY;
+        const TEMPLATE_PATH = CONFIG.TEMPLATE_PATH;
+        
         let jsonData = null;
 
         const testValue = document.getElementById("test-value");

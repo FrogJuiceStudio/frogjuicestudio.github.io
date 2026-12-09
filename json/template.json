@@ -4,7 +4,7 @@
   "games":
   [
     {
-      "gameId": "1A part of me",      
+      "gameId": "1A part of me",
       "stats":
       {
         "playtime": 0,
@@ -14,12 +14,14 @@
       [
         {
           "id": "play",
-          "description": "Play the game",
-          "unlocked": false
+          "title": "Welcome to the Game",
+          "description": "Play the game for the first time.",
+          "unlocked": true
         },
         {
           "id": "complete",
-          "description": "Complete the game",
+          "title": "ggwp",
+          "description": "Complete the game.",
           "unlocked": false
         }
       ]
