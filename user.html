@@ -7,8 +7,8 @@
 
     <style>
         body {
-            background: #ffffff;
-            color: #000000;
+            background: #fff;
+            color: #000;
             font-family: Arial, sans-serif;
             padding: 20px;
             margin: 0;
@@ -17,7 +17,6 @@
         button, input {
             padding: 8px;
             margin: 5px 0;
-            color: #000000;
         }
 
         #username-container {
@@ -35,7 +34,6 @@
             background: transparent;
             cursor: pointer;
             font-size: 16px;
-            padding: 4px;
         }
 
         #edit-username-button:hover {
@@ -45,7 +43,7 @@
         #upload-panel {
             margin-top: 15px;
             padding: 12px;
-            border: 1px solid #cccccc;
+            border: 1px solid #ccc;
         }
     </style>
 </head>
@@ -54,20 +52,11 @@
 
     <div id="username-container">
         <p id="test-value">Loading...</p>
-
-        <button
-            id="edit-username-button"
-            title="Change username"
-            aria-label="Change username"
-            type="button"
-        >
-            ✏️
-        </button>
+        <button id="edit-username-button" title="Change username">✏️</button>
     </div>
 
     <button id="upload-toggle">Upload JSON</button>
     <button id="download-button">Download JSON</button>
-    <button id="clear-storage-button">Clear Local Storage</button>
 
     <div id="upload-panel" hidden>
         <input type="file" id="json-file" accept=".json,application/json">
@@ -78,178 +67,182 @@
     <script type="module">
         import { CONFIG } from "./js/config.js";
 
-        const STORAGE_KEY = CONFIG.STORAGE_KEY;
-        const TEMPLATE_PATH = CONFIG.TEMPLATE_PATH;
-        
-        let jsonData = null;
+        const { STORAGE_KEY, TEMPLATE_PATH } = CONFIG;
 
-        const testValue = document.getElementById("test-value");
+        // Elements
+        const usernameDisplay = document.getElementById("test-value");
         const uploadPanel = document.getElementById("upload-panel");
         const jsonFile = document.getElementById("json-file");
         const uploadStatus = document.getElementById("upload-status");
 
-        // Always load data from localStorage first.
-        // If it doesn't exist, load the template and save it.
-        async function initializeJson() {
-            const savedData = localStorage.getItem(STORAGE_KEY);
+        let jsonData = null;
 
-            if (savedData !== null) {
-                try {
-                    jsonData = JSON.parse(savedData);
-                    updateDisplay();
-                    return;
-                } catch (error) {
-                    console.warn("Invalid localStorage JSON. Loading template.");
-                }
+
+        // DATA MANAGEMENT
+
+        function getJsonData() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                return savedData ? JSON.parse(savedData) : null;
+            } catch (error) {
+                console.error("Could not read JSON:", error);
+                return null;
+            }
+        }
+
+        function saveJsonData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            loadJsonData();
+        }
+
+        function loadJsonData() {
+            jsonData = getJsonData();
+            updateDisplay();
+        }
+
+
+        // DISPLAY
+
+        function updateDisplay() {
+            usernameDisplay.textContent =
+                jsonData?.username ?? "Property 'username' not found";
+        }
+
+
+        // INITIALIZATION
+
+        async function initialize() {
+            jsonData = getJsonData();
+
+            if (jsonData) {
+                updateDisplay();
+                return;
             }
 
             try {
                 const response = await fetch(TEMPLATE_PATH);
 
                 if (!response.ok) {
-                    throw new Error("Could not load template JSON.");
+                    throw new Error("Could not load template.");
                 }
 
                 jsonData = await response.json();
-
-                saveJsonData();
-                updateDisplay();
+                saveJsonData(jsonData);
 
             } catch (error) {
                 console.error(error);
-                testValue.textContent = "Could not load JSON.";
+                usernameDisplay.textContent = "Could not load JSON.";
             }
         }
 
-        // Save JSON data to localStorage
-        function saveJsonData() {
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(jsonData)
+
+        // USERNAME
+
+        function editUsername() {
+            if (!jsonData) {
+                alert("No JSON data available.");
+                return;
+            }
+
+            const username = prompt(
+                "Enter your new username:",
+                jsonData.username ?? ""
             );
+
+            if (username === null) return;
+
+            const trimmed = username.trim();
+
+            if (!trimmed) {
+                alert("Username cannot be empty.");
+                return;
+            }
+
+            jsonData.username = trimmed;
+            saveJsonData(jsonData);
         }
 
-        function updateDisplay() {
-            testValue.textContent =
-                jsonData?.username ?? "Property 'username' not found";
-        };
 
-        // Change username
+        // UPLOAD
+
+        function toggleUpload() {
+            uploadPanel.hidden = !uploadPanel.hidden;
+        }
+
+        async function uploadJson() {
+            const file = jsonFile.files[0];
+
+            if (!file) {
+                uploadStatus.textContent = "Please select a JSON file.";
+                return;
+            }
+
+            try {
+                const data = JSON.parse(await file.text());
+
+                if (!data || typeof data !== "object" || Array.isArray(data)) {
+                    throw new Error("Invalid JSON object.");
+                }
+
+                saveJsonData(data);
+                uploadStatus.textContent = "JSON loaded successfully!";
+
+            } catch (error) {
+                console.error(error);
+                uploadStatus.textContent = "Invalid JSON file.";
+            }
+        }
+
+
+        // DOWNLOAD
+
+        function downloadJson() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+
+            if (!savedData) {
+                alert("No JSON data available.");
+                return;
+            }
+
+            const blob = new Blob([savedData], {
+                type: "application/json"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "data.json";
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+
+        // EVENT LISTENERS
+
         document.getElementById("edit-username-button")
-            .addEventListener("click", () => {
+            .addEventListener("click", editUsername);
 
-                if (!jsonData) {
-                    alert("No JSON data available.");
-                    return;
-                }
-
-                const currentUsername = jsonData.username ?? "";
-
-                const newUsername = prompt(
-                    "Enter your new username:",
-                    currentUsername
-                );
-
-                if (newUsername === null) {
-                    return;
-                }
-
-                const trimmedUsername = newUsername.trim();
-
-                if (!trimmedUsername) {
-                    alert("Username cannot be empty.");
-                    return;
-                }
-
-                jsonData.username = trimmedUsername;
-
-                saveJsonData();
-                updateDisplay();
-            });
-
-        // Toggle upload panel
         document.getElementById("upload-toggle")
-            .addEventListener("click", () => {
-                uploadPanel.hidden = !uploadPanel.hidden;
-            });
+            .addEventListener("click", toggleUpload);
 
-        // Load JSON file
         document.getElementById("process-json")
-            .addEventListener("click", async () => {
+            .addEventListener("click", uploadJson);
 
-                const file = jsonFile.files[0];
-
-                if (!file) {
-                    uploadStatus.textContent = "Please select a JSON file.";
-                    return;
-                }
-
-                try {
-                    const text = await file.text();
-                    const parsedData = JSON.parse(text);
-
-                    if (
-                        parsedData === null ||
-                        typeof parsedData !== "object" ||
-                        Array.isArray(parsedData)
-                    ) {
-                        throw new Error("JSON must contain an object.");
-                    }
-
-                    jsonData = parsedData;
-
-                    saveJsonData();
-                    updateDisplay();
-
-                    uploadStatus.textContent = "JSON loaded successfully!";
-
-                } catch (error) {
-                    uploadStatus.textContent = "Invalid JSON file.";
-                }
-            });
-
-        // Download JSON
         document.getElementById("download-button")
-            .addEventListener("click", () => {
+            .addEventListener("click", downloadJson);
 
-                const savedData = localStorage.getItem(STORAGE_KEY);
+        window.addEventListener("storage", (event) => {
+            if (event.key === STORAGE_KEY || event.key === null) {
+                loadJsonData();
+            }
+        });
 
-                if (savedData === null) {
-                    alert("No JSON data available.");
-                    return;
-                }
 
-                const blob = new Blob([savedData], {
-                    type: "application/json"
-                });
+        // START
 
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = "data.json";
-                link.click();
-
-                URL.revokeObjectURL(url);
-            });
-
-        // Clear saved JSON data
-        document.getElementById("clear-storage-button")
-            .addEventListener("click", () => {
-                ClearStorage();
-            });
-
-        function ClearStorage(){
-            console.log("ClearStorage!!");
-            localStorage.removeItem(STORAGE_KEY);
-            jsonData = null;
-            updateDisplay();
-            uploadStatus.textContent = "";
-            jsonFile.value = "";
-        }
-
-        // Initialize on every page load
-        initializeJson();
+        initialize();
 
     </script>
 

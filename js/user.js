@@ -79,5 +79,3 @@ function GetAchievementById(gameId, achId){
     const ach = game.achievements.find(ach => ach.id === achId);
     return ach;
 }
-
-console.log(GetAchievementById("1A part of me", "play"));

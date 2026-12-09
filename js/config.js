@@ -1,8 +1,9 @@
 export const CONFIG = {
     GAMES_PATH: "myGames/",
     JSON_PATH: "json/",
-    TEMPLATE_PATH: "json/template.json",
+    SAVEDATA_DEFAULTS: "json/FROGJUICE_SAVEDATA_DEFAULTS.json",
     STORAGE_KEY: "FROGJUICE_SAVEDATA",
+    ACHIEVEMENT_EVENT_STORAGE_KEY: "ACHIEVEMENT_EVENT",
     DebugEnabled: true,
 };
 

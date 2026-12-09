@@ -8,7 +8,7 @@ InitLocalStorage().catch(error => {
 
 async function InitLocalStorage() {
     // Load template
-    const response = await fetch(CONFIG.TEMPLATE_PATH);
+    const response = await fetch(CONFIG.SAVEDATA_DEFAULTS);
 
     if (!response.ok) {
         throw new Error("Failed to load template.json");

@@ -150,8 +150,6 @@ else{
     RemoveDebugPanel();
 }
 
-
-
 // ______________________________________________________
 // DEBUG PANEL
 
@@ -173,7 +171,6 @@ function SetButtonClickFeedback(){
     document.querySelectorAll('.debug-btn').forEach(button => {
         button.addEventListener("click", () => {
             button.classList.add("clicked");
-
             setTimeout(() => {
                 button.classList.remove("clicked");
             }, 200);
@@ -185,17 +182,13 @@ function SetButtonClickFeedback(){
 // BUTTON ACTIONS
 
 function SetupButtonActions(){
-
     document.querySelectorAll('.debug-btn').forEach(button => {
-
         button.addEventListener("click", () => {
-
             const actions = {
                 TriggerAchievement,
                 TriggerAchievement2,
                 ClearStorage
             };
-
             actions[button.dataset.action]?.();
 
         });
@@ -208,7 +201,7 @@ function SetupButtonActions(){
 // DEBUG FUNCTIONS
 
 function TriggerAchievement() {
-    localStorage.setItem("achievement_event", JSON.stringify({
+    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY, JSON.stringify({
         id: Date.now(),
         name: "First Steps",
         description: "You unlocked your first achievement."
@@ -217,8 +210,7 @@ function TriggerAchievement() {
 }
 
 function TriggerAchievement2() {
-
-    localStorage.setItem("achievement_event", JSON.stringify({
+    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY, JSON.stringify({
         id: Date.now(),
         name: "Second Steps",
         description: "You unlocked your second achievement."
@@ -227,11 +219,7 @@ function TriggerAchievement2() {
 }
 
 function ClearStorage() {
-
-    window.parent.document
-        .getElementById("userFrame")
-        .contentWindow.ClearStorage();
-
+    localStorage.removeItem(CONFIG.STORAGE_KEY);
 }
 
 
