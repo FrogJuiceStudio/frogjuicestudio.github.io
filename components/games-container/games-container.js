@@ -1,4 +1,3 @@
-
 import { games } from "./gamesData.js";
 
 window.OnClickGame = OnClickGame;
@@ -8,11 +7,23 @@ window.OnUnhoverGame = OnUnhoverGame;
 let tooltipGameId = "";
 
 Start();
-function Start(){
+async function Start(){
+    await LoadTemplates();
+
     SortGames();
     BuildGameContainer();
     InitCovers();
     AddPageClickListener();
+}
+
+async function LoadTemplates(){
+    const response = await fetch("components/games-container/games-container-child.html");
+    const html = await response.text();
+
+    const templateContainer = document.createElement("div");
+    templateContainer.innerHTML = html;
+
+    document.body.appendChild(templateContainer);
 }
 
 
@@ -22,60 +33,55 @@ function SortGames(){
     games.sort((a, b) => a.priority - b.priority);
 }
 
+
 function BuildGameContainer(){
     console.log("%c Build Game Container", "color: lightyellow;");
+
     const gameContainer = document.getElementById("game-container");
-    var gameContainerHTML = "";
+    const template = document.getElementById("game-card-template");
+
     games.forEach(game => {
-        // console.log("%cbuild gameContainer.innerHTML", "color: green;");
         if(game.displayName == "") game.displayName = game.gameId;
-        gameContainerHTML += `
-            <div class="col-lg-3 col-md-6 col-12 mb-4">
-                <div class="team-block-wrap"
-                    onclick="OnClickGame('${game.gameId}')"
-                    onmouseenter="OnHoverGame('${game.gameId}')"
-                    onmouseout="OnUnhoverGame('${game.gameId}')">
-                
-                    <div class="team-block-info d-flex flex-column" style="pointer-events: none;">
 
-                        <!-- NAME + BADGE -->
-                        <div class="d-flex mt-auto mb-2" style="z-index: 1">
-                            <h4 class="text-white mb-0">${game.displayName}</h4>
-                            <!-- <p class="badge ms-4"><em>${game.badge}</em></p> -->
-                        </div>
+        // Clone HTML template
+        const clone = template.content.cloneNode(true);
 
-                        <!-- ICONS -->
-                        <div class="game-icons">
-                            ${game.canBePlayed ? `
-                                <i class="bi bi-play-fill game-icon" title="Playable in Browser"></i>
-                            ` : ""}
-                            ${game.steamPage ? `
-                                <i class="bi bi-steam game-icon" title="Available on Steam"></i>
-                            ` : ""}
-                            ${game.itchPage ? `
-                                <i class="bi bi-controller game-icon" title="Available on Itch.io"></i>
-                            ` : ""}
-                        </div>
-                        
-                    </div>
-                    
-                    <!-- COVER -->
-                    <div class="team-block-image-wrap glow">
-                        <video loop class="team-block-image img-fluid"
-                            id = "${game.gameId}"
-                            src = "myGames/${game.gameId}/${game.gameId}.webm"
-                            poster = "myGames/${game.gameId}/frame0000.png"
-                            style = "filter: contrast(1.1); position: relative"
-                        ></video>
-                    </div>
-                    
-                </div>
+        // NAME
+        clone.querySelector("[data-display-name]").textContent = game.displayName;
 
-            </div>`;
-        });
+        // ICONS
+        var icons = "";
 
-        gameContainer.innerHTML += gameContainerHTML;
+        if(game.canBePlayed)
+            icons += `<i class="bi bi-play-fill game-icon" title="Playable in Browser"></i>`;
+
+        if(game.steamPage)
+            icons += `<i class="bi bi-steam game-icon" title="Available on Steam"></i>`;
+
+        if(game.itchPage)
+            icons += `<i class="bi bi-controller game-icon" title="Available on Itch.io"></i>`;
+
+        clone.querySelector("[data-icons]").innerHTML = icons;
+
+        // COVER
+        const video = clone.querySelector("[data-game-id]");
+
+        video.id = game.gameId;
+        video.src = `myGames/${game.gameId}/${game.gameId}.webm`;
+        video.poster = `myGames/${game.gameId}/frame0000.png`;
+
+        // INTERACTION
+        const card = clone.querySelector("[data-game-card]");
+
+        card.onclick = () => OnClickGame(game.gameId);
+        card.onmouseenter = () => OnHoverGame(game.gameId);
+        card.onmouseout = () => OnUnhoverGame(game.gameId);
+
+        // APPEND
+        gameContainer.appendChild(clone);
+    });
 }
+
 
 function InitCovers(){
     console.log("%c Init Covers", "color: lightyellow;");

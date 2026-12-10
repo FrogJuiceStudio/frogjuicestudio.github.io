@@ -1,6 +1,30 @@
 {
+
   "username": "DefaultUser",
 
+  "websiteAchievements": 
+  [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "description": "Visit the Frogjuice website.",
+      "unlocked": false
+    },
+    {
+      "id": "on-display",
+      "title": "Window Shopper",
+      "description": "Check out the upcoming game.",
+      "unlocked": false
+    },
+    {
+      "id": "keyboard-cat",
+      "title": "Egg Hunter",
+      "description": "Trigger the secret Easteregg.",
+      "unlocked": false
+    }
+    
+  ],
+  
   "games":
   [
     {
@@ -27,5 +51,6 @@
       ]
     }
   ]
+
 
 }

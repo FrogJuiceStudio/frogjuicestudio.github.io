@@ -8,7 +8,7 @@ class AchievementNotification extends HTMLElement {
 
         this.attachShadow({ mode: "open" });
 
-        this.STORAGE_KEY = CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY;
+        this.SAVEDATA_KEY = CONFIG.ACHIEVEMENT_EVENT_KEY;
         this.DISPLAY_TIME = 5000;
 
         this.initialized = false;
@@ -95,7 +95,7 @@ class AchievementNotification extends HTMLElement {
 
     initializeSound() {
         const soundUrl = new URL(
-            "../../sounds/achievement.wav",
+            "../../audio/achievement.wav",
             import.meta.url
         );
 
@@ -239,7 +239,7 @@ class AchievementNotification extends HTMLElement {
     // HANDLE CROSS-TAB STORAGE EVENTS
 
     handleStorage(event) {
-        if (event.key !== this.STORAGE_KEY || !event.newValue) {
+        if (event.key !== this.SAVEDATA_KEY || !event.newValue) {
             return;
         }
 

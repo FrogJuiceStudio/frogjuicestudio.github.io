@@ -201,7 +201,7 @@ function SetupButtonActions(){
 // DEBUG FUNCTIONS
 
 function TriggerAchievement() {
-    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY, JSON.stringify({
+    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_KEY, JSON.stringify({
         id: Date.now(),
         name: "First Steps",
         description: "You unlocked your first achievement."
@@ -210,7 +210,7 @@ function TriggerAchievement() {
 }
 
 function TriggerAchievement2() {
-    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY, JSON.stringify({
+    localStorage.setItem(CONFIG.ACHIEVEMENT_EVENT_KEY, JSON.stringify({
         id: Date.now(),
         name: "Second Steps",
         description: "You unlocked your second achievement."
@@ -219,7 +219,7 @@ function TriggerAchievement2() {
 }
 
 function ClearStorage() {
-    localStorage.removeItem(CONFIG.STORAGE_KEY);
+    localStorage.removeItem(CONFIG.SAVEDATA_KEY);
 }
 
 

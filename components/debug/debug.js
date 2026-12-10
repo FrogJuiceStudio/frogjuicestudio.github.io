@@ -185,7 +185,7 @@ class DebugPanel extends HTMLElement {
 
         // Store event for other tabs
         localStorage.setItem(
-            CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY,
+            CONFIG.ACHIEVEMENT_EVENT_KEY,
             JSON.stringify(achievement)
         );
 
@@ -206,7 +206,7 @@ class DebugPanel extends HTMLElement {
 
         // Store event for other tabs
         localStorage.setItem(
-            CONFIG.ACHIEVEMENT_EVENT_STORAGE_KEY,
+            CONFIG.ACHIEVEMENT_EVENT_KEY,
             JSON.stringify(achievement)
         );
 
@@ -221,7 +221,7 @@ class DebugPanel extends HTMLElement {
 
     ClearStorage() {
 
-        localStorage.removeItem(CONFIG.STORAGE_KEY);
+        localStorage.removeItem(CONFIG.SAVEDATA_KEY);
 
     }
 

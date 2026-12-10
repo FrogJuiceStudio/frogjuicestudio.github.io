@@ -1,0 +1,28 @@
+<template id="game-card-template">
+    <div class="col-lg-3 col-md-6 col-12 mb-4">
+        <div class="team-block-wrap"
+            data-game-card>
+
+            <div class="team-block-info d-flex flex-column" style="pointer-events: none;">
+
+                <!-- NAME + BADGE -->
+                <div class="d-flex mt-auto mb-2" style="z-index: 1">
+                    <h4 class="text-white mb-0" data-display-name></h4>
+                </div>
+
+                <!-- ICONS -->
+                <div class="game-icons" data-icons></div>
+
+            </div>
+
+            <!-- COVER -->
+            <div class="team-block-image-wrap glow">
+                <video loop class="team-block-image img-fluid"
+                    data-game-id
+                    style="filter: contrast(1.1); position: relative">
+                </video>
+            </div>
+
+        </div>
+    </div>
+</template>

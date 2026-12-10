@@ -17,12 +17,12 @@ async function InitLocalStorage() {
     const template = await response.json();
 
     // Get existing localStorage data
-    const stored = localStorage.getItem(CONFIG.STORAGE_KEY);
+    const stored = localStorage.getItem(CONFIG.SAVEDATA_KEY);
 
     // No savedata: initialize with full template
     if (stored === null) {
         localStorage.setItem(
-            CONFIG.STORAGE_KEY,
+            CONFIG.SAVEDATA_KEY,
             JSON.stringify(template)
         );
 
@@ -39,7 +39,7 @@ async function InitLocalStorage() {
 
     // Update localStorage
     localStorage.setItem(
-        CONFIG.STORAGE_KEY,
+        CONFIG.SAVEDATA_KEY,
         JSON.stringify(saved)
     );
 

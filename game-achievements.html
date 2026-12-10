@@ -171,7 +171,7 @@
             const achievementsList = document.getElementById("achievementsList");
             achievementsList.innerHTML = "";
 
-            const storage = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY));
+            const storage = JSON.parse(localStorage.getItem(CONFIG.SAVEDATA_KEY));
             const game = storage.games.find(g => g.gameId === gameId);
 
             if (!game) {
