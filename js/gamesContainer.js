@@ -271,6 +271,6 @@ function RemoveExistingTooltip(){
 
 //#region TOOLTIP INTERACTION
 function OnShowAchievements(gameId){
-    console.log("OnShowAchievements >>>>>>>>>>>>>>>>");
+    console.log("OnShowAchievements");
 }
 //#endregion

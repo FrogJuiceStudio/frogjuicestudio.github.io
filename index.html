@@ -135,41 +135,7 @@
         </div>
         <!-- UNITY END -->
 
-        <!-- USER -->
-        <!-- <iframe
-            id="userFrame"
-            src="user.html"
-            style="
-                position: fixed;
-                bottom: 0;
-                right: 0;
-                width: 360px;
-                height: 450px;
-                border: none;
-                z-index: 11;
-                background: transparent;
-            ">
-        </iframe> -->
-        <!-- USER -->
-
-        <!-- PLAYER -->        
-        <iframe
-            src="player.html"
-            id="playerHUDFrame"
-            title="Player HUD"
-            style="
-                position: fixed;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                border: none;
-                background: transparent;
-                z-index: 9999;
-            ">
-        </iframe>
-        <!-- PLAYER -->
-
-         <!-- ACHIEVEMENTS -->
+        <!-- ACHIEVEMENTS -->
         <iframe
             id="achievementsFrame"
             src="gameAchievements.html"
@@ -184,43 +150,20 @@
                 display: none;
             ">
         </iframe>
-        <!-- ACHIEVEMENTS -->
-
-        <!-- ACHIEVEMENT NOTIFICATIOM -->
-        <iframe
-            src="achievementNotification.html"
-            style="
-                position: fixed;
-                bottom: 0;
-                right: 0;
-                width: 380px;
-                height: 332px;
-                border: none;
-                background: transparent;
-                z-index: 33;
-                overflow: hidden;
-            ">
-        </iframe>
-        <!-- ACHIEVEMENT NOTIFICATIOM -->
+        <!-- ACHIEVEMENTS END -->
 
         <!-- DEBUG -->
-        <iframe
-            id="debug-frame"
-            src="debug.html"
-            style="
-                position: fixed;
-                top: 80%;
-                right: 0;
-                transform: translateY(-50%);
-                width: 200px;
-                height: 100%;
-                border: none;
-                z-index: 99;
-                background: transparent;
-            ">
-        </iframe>
-        <!-- DEBUG -->
+        <debug-panel></debug-panel>
+        <!-- DEBUG END -->
 
+
+        <!-- PLAYER HUD -->
+        <player-hud></player-hud>
+        <!-- PLAYER HUD END -->
+
+        <!-- ACHIEVEMENT NOTIFICATION -->
+        <achievement-notification></achievement-notification>
+        <!-- ACHIEVEMENT NOTIFICATION END -->
          
     </body>
 </html>
@@ -251,4 +194,9 @@
 <script type="module" src="js/gamesContainer.js"></script>
 <script src="js/unity.js"></script>
 <script type="module" src="./js/savedata-loader.js"></script>
+
+<!-- COMPONENT MODULES -->
+<script type="module" src="components/debug/debug.js"></script>
+<script type="module" src="components/player-hud/player-hud.js"></script>
+<script type="module" src="components/achievement-notification/achievement-notification.js"></script>
 

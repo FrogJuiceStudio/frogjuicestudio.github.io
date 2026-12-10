@@ -1,0 +1,57 @@
+
+<main class="player-hud" id="playerHUD">
+
+    <div class="button-row">
+        <button class="hud-button" type="button" data-panel="trophies" title="Trophies">🏆</button>
+        <button class="hud-button" type="button" data-panel="saving" title="Saving">💾</button>
+        <button class="hud-button" type="button" data-panel="loot" title="Loot">🎒</button>
+    </div>
+
+    <div class="avatar" role="img" aria-label="Avatar placeholder"></div>
+
+    <div class="username" id="usernameBox">
+        <span id="usernameText">Username</span>
+
+        <button id="editNameButton" type="button" title="Edit username">✏️</button>
+
+        <input id="usernameInput"
+            type="text"
+            maxlength="20"
+            aria-label="New username"
+            style="display:none;">
+
+        <button id="saveNameButton" type="button"
+            title="Save username" style="display:none;">✓</button>
+
+        <button id="cancelNameButton" type="button"
+            title="Cancel editing" style="display:none;">×</button>
+    </div>
+
+</main>
+
+<!-- TROPHIES -->
+<section class="panel" id="panel-trophies">
+    <header class="panel-header">
+        <span>Trophies</span>
+        <button class="close-button" type="button">×</button>
+    </header>
+    <div class="panel-content"></div>
+</section>
+
+<!-- SAVING -->
+<section class="panel" id="panel-saving">
+    <header class="panel-header">
+        <span>Saving</span>
+        <button class="close-button" type="button">×</button>
+    </header>
+    <div class="panel-content"></div>
+</section>
+
+<!-- LOOT -->
+<section class="panel" id="panel-loot">
+    <header class="panel-header">
+        <span>Loot</span>
+        <button class="close-button" type="button">×</button>
+    </header>
+    <div class="panel-content"></div>
+</section>

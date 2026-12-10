@@ -1,0 +1,194 @@
+
+:host {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99;
+    pointer-events: none;
+    display: block;
+    font-family: Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* PLAYER HUD */
+
+.player-hud {
+    position: fixed;
+    right: -10px;
+    bottom: 22px;
+    width: 420px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    transform-origin: bottom right;
+    transform: scale(var(--hud-scale, 0.45));
+
+    pointer-events: none;
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 24px;
+
+    pointer-events: auto;
+}
+
+.hud-button {
+    width: 68px;
+    height: 62px;
+    flex: 0 0 68px;
+
+    display: grid;
+    place-items: center;
+
+    border: 3px solid rgba(220, 220, 220, 0.9);
+    background: #ffda55;
+    color: #242424;
+
+    font-size: 30px;
+    cursor: pointer;
+
+    transition: transform 140ms ease, filter 140ms ease;
+}
+
+.hud-button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+}
+
+.avatar {
+    width: 240px;
+    height: 225px;
+    background: #a9ffb5;
+    border: 5px solid rgba(235, 235, 235, 0.95);
+    pointer-events: none;
+}
+
+.username {
+    width: 280px;
+    min-height: 58px;
+    margin-top: -6px;
+    padding: 9px 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: rgba(120, 120, 120, 0.5);
+    color: white;
+
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    pointer-events: auto;
+}
+
+.username:hover {
+    background: rgba(120, 120, 120, 0.7);
+}
+
+#usernameText {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.username button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 4px;
+}
+
+#usernameInput {
+    width: 130px;
+    min-width: 0;
+    padding: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #222;
+    border: 2px solid #ffda55;
+    background: white;
+    outline: none;
+}
+
+/* POPUP WINDOWS */
+
+.panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(520px, calc(100vw - 24px));
+    height: min(360px, calc(100vh - 24px));
+
+    display: none;
+    color: white;
+
+    background: rgba(45, 65, 85, 0.88);
+    border: 2px solid rgba(230, 240, 255, 0.65);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    z-index: 1000;
+    pointer-events: auto;
+}
+
+.panel.open {
+    display: block;
+}
+
+.panel-header {
+    height: 52px;
+    padding: 0 12px 0 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.close-button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255,255,255,.55);
+    background: rgba(255,255,255,.15);
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.close-button:hover {
+    background: rgba(255,255,255,.3);
+}
+
+.panel-content {
+    height: calc(100% - 52px);
+    overflow: auto;
+}
+
+@media (max-width: 500px) {
+    .panel {
+        width: calc(100vw - 20px);
+    }
+}
