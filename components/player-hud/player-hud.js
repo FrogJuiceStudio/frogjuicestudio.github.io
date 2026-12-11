@@ -38,7 +38,14 @@ class PlayerHUD extends HTMLElement {
                 ${html}
             `;
 
+            // Load saving panel content
+            await this.loadSavePanel();
+
+            // Initialize HUD
             this.initialize();
+
+            // Initialize saving buttons
+            this.initializeSavingPanel();
 
             this.initialized = true;
 
@@ -49,6 +56,107 @@ class PlayerHUD extends HTMLElement {
             this.loading = false;
         }
     }
+
+
+async loadSavePanel() {
+
+    const container = this.shadowRoot.querySelector(
+        "#panel-saving .panel-content"
+    );
+
+    const url = new URL("./save-panel.html", import.meta.url);
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Could not load save-panel.html");
+        }
+
+        container.innerHTML = await response.text();
+
+    } catch (error) {
+        console.error("Saving panel loading failed:", error);
+        container.textContent = "Could not load saving panel.";
+    }
+}
+
+
+initializeSavingPanel() {
+
+    const downloadButton = this.shadowRoot.getElementById("downloadSaveButton");
+    const uploadButton = this.shadowRoot.getElementById("uploadSaveButton");
+    const fileInput = this.shadowRoot.getElementById("uploadSaveInput");
+    const status = this.shadowRoot.getElementById("savingStatus");
+
+    // DOWNLOAD JSON
+    downloadButton.addEventListener("click", () => {
+
+        const saveData = {
+            username: this.usernameText.textContent,
+            trophies: [],
+            loot: []
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(saveData, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "game-save.json";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        status.textContent = "Save downloaded!";
+    });
+
+
+    // OPEN FILE SELECTOR
+    uploadButton.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+
+    // UPLOAD JSON
+    fileInput.addEventListener("change", async () => {
+
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        try {
+
+            const data = JSON.parse(await file.text());
+
+            if (!data || typeof data !== "object" || Array.isArray(data)) {
+                throw new Error("Invalid save file");
+            }
+
+            if (typeof data.username === "string") {
+                this.usernameText.textContent = data.username;
+                localStorage.setItem("playerUsername", data.username);
+            }
+
+            // Restore trophies and loot here.
+
+            status.textContent = "Save loaded successfully!";
+
+        } catch (error) {
+
+            status.textContent = "Invalid save file!";
+            console.error(error);
+
+        }
+
+        fileInput.value = "";
+    });
+}
+
 
 
     disconnectedCallback() {

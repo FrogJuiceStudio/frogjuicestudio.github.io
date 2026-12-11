@@ -44,7 +44,10 @@
         <span>Saving</span>
         <button class="close-button" type="button">×</button>
     </header>
-    <div class="panel-content"></div>
+
+    <div class="panel-content">
+        <!-- save-panel.html gets loaded here -->
+    </div>
 </section>
 
 <!-- LOOT -->
@@ -55,3 +58,38 @@
     </header>
     <div class="panel-content"></div>
 </section>
+
+<script>
+document.addEventListener("click", async function(event) {
+
+    if (!event.target.closest('[data-panel="saving"]')) return;
+
+    const container = document.querySelector(
+        "#panel-saving .panel-content"
+    );
+
+    console.log("Saving button clicked!");
+    console.log("Container:", container);
+
+    try {
+        const response = await fetch("./save-panel.html");
+
+        console.log("Fetch status:", response.status);
+
+        if (!response.ok) {
+            throw new Error("File not found!");
+        }
+
+        const html = await response.text();
+
+        console.log("Loaded HTML:", html);
+
+        container.innerHTML = html;
+
+    } catch (error) {
+        console.error("ERROR:", error);
+        container.innerHTML = "ERROR: " + error.message;
+    }
+
+});
+</script>

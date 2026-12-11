@@ -1,0 +1,42 @@
+
+<div class="saving-content">
+
+    <button type="button" id="downloadSaveButton">
+        ⬇️ Download Save (JSON)
+    </button>
+
+    <button type="button" id="uploadSaveButton">
+        ⬆️ Upload Save (JSON)
+    </button>
+
+    <input
+        type="file"
+        id="uploadSaveInput"
+        accept=".json,application/json"
+        hidden
+    >
+
+    <p id="savingStatus" aria-live="polite"></p>
+
+</div>
+
+<style>
+    .saving-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .saving-content button {
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #555;
+        color: white;
+        cursor: pointer;
+    }
+
+    .saving-content button:hover {
+        background: #777;
+    }
+</style>
