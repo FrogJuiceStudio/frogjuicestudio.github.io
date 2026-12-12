@@ -53,7 +53,7 @@ class DebugPanel extends HTMLElement {
 
             // CONFIGURATION
 
-            if (!CONFIG.DebugEnabled) {
+            if (!CONFIG.DEBUG_ENABLED) {
                 this.style.display = "none";
                 return;
             }

@@ -8,7 +8,7 @@ InitLocalStorage().catch(error => {
 
 async function InitLocalStorage() {
     // Load template
-    const response = await fetch(CONFIG.SAVEDATA_DEFAULTS);
+    const response = await fetch(CONFIG.SAVEDATA_DEFAULTS_PATH);
 
     if (!response.ok) {
         throw new Error("Failed to load template.json");
@@ -26,7 +26,7 @@ async function InitLocalStorage() {
             JSON.stringify(template)
         );
 
-        if (CONFIG.DebugEnabled) {
+        if (CONFIG.DEBUG_ENABLED) {
             console.log("Savedata initialized from template.");
         }
 
@@ -43,7 +43,7 @@ async function InitLocalStorage() {
         JSON.stringify(saved)
     );
 
-    if (CONFIG.DebugEnabled) {
+    if (CONFIG.DEBUG_ENABLED) {
         console.log("Savedata successfully updated.");
     }
 }

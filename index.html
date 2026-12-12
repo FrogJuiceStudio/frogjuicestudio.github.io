@@ -127,43 +127,41 @@
         <!--FOOTER END -->
 
         <!-- UNITY -->
-        <div id="unityBackdrop" class="unity-backdrop"></div>
+        <!-- <div id="unityBackdrop" class="unity-backdrop"></div>
         <div id="unityContainer" class="unity-container">
             <em id="unityFocusPrompt" class="text-white">click to focus</em>
             <button id="closeUnity" class="unity-close" type="button">✕</button>
             <iframe id="unityFrame" class="unity-overlay" src=""></iframe>
-        </div>
+        </div> -->
+        <script type="module" src="components/unity-player/unity-player.js"></script>
+        <unity-player></unity-player>
         <!-- UNITY END -->
 
         <!-- ACHIEVEMENTS -->
-        <iframe
-            id="achievementsFrame"
-            src="game-achievements.html"
-            style="
-                position: fixed;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                border: none;
-                background: transparent;
-                z-index: 22;
-                display: none;
-            ">
-        </iframe>
+        <script type="module" src="components/game-achievements/game-achievements.js"></script>
+        <achievements-panel></achievements-panel>
         <!-- ACHIEVEMENTS END -->
 
         <!-- DEBUG -->
+        <script type="module" src="components/debug/debug.js"></script>
         <debug-panel></debug-panel>
         <!-- DEBUG END -->
 
 
         <!-- PLAYER HUD -->
+        <script type="module" src="components/player-hud/player-hud.js"></script>
         <player-hud></player-hud>
         <!-- PLAYER HUD END -->
 
         <!-- ACHIEVEMENT NOTIFICATION -->
+        <script type="module" src="components/achievement-notification/achievement-notification.js"></script>
         <achievement-notification></achievement-notification>
         <!-- ACHIEVEMENT NOTIFICATION END -->
+                
+        <!-- NOTIFICATION BAR -->
+        <script type="module" src="components/notification-bar/notification-bar.js"></script>
+        <notification-bar></notification-bar>
+        <!-- NOTIFICATION BAR END -->
          
     </body>
 </html>
@@ -179,7 +177,7 @@
 <link href="css/bootstrap-icons.css" rel="stylesheet">
 <link href="css/vegas.min.css" rel="stylesheet">
 <link href="css/my.css" rel="stylesheet">
-<link href="css/unity.css" rel="stylesheet">
+<link href="css/tooltip.css" rel="stylesheet">
 
 
 <!-- JAVASCRIPT -->
@@ -190,11 +188,8 @@
 <script src="js/vegas.min.js"></script>
 <script src="js/custom.js"></script>
 <script src="js/my.js"></script>
-<script src="js/unity.js"></script>
 
 <!-- COMPONENT MODULES -->
 <script type="module" src="./js/savedata-loader.js"></script>
-<script type="module" src="components/debug/debug.js"></script>
-<script type="module" src="components/player-hud/player-hud.js"></script>
-<script type="module" src="components/achievement-notification/achievement-notification.js"></script>
 <script type="module" src="components/games-container/games-container.js"></script>
+

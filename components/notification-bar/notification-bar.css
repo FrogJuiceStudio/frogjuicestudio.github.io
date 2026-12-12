@@ -1,0 +1,78 @@
+:host {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    display: block;
+    width: min(440px, calc(100vw - 20px));
+
+    pointer-events: none;
+    font-family: Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* CONTAINER */
+
+.notification-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+    pointer-events: none;
+}
+
+/* NOTIFICATION */
+
+.notification {
+    width: 100%;
+    padding: 12px 18px;
+
+    color: #e6edf3;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    background: linear-gradient(110deg, #202d39, #17212b);
+    border: 1px solid #405363;
+    border-radius: 4px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, .65);
+
+    /* start below the screen edge */
+    transform: translateY(calc(100% + 40px));
+    opacity: 0;
+
+    transition:
+        transform .6s cubic-bezier(.16, 1, .3, 1),
+        opacity .4s ease;
+
+    /* lets users click a notification to dismiss it */
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform, opacity;
+}
+
+.notification.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* TYPES */
+
+.notification.success { border-left: 4px solid #5cb85c; }
+.notification.warning { border-left: 4px solid #e8b84b; }
+.notification.error   { border-left: 4px solid #d9534f; }
+.notification.info    { border-left: 4px solid #66c0f4; }
+
+@media (prefers-reduced-motion: reduce) {
+    .notification {
+        transition: opacity .2s ease;
+        transform: none;
+    }
+}

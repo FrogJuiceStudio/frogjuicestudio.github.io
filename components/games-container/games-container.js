@@ -181,7 +181,7 @@ function BuildTooltipOptionsHTML(game){
         if (isPC) {
             options += `
                 <div class="game-tooltip-option play-now-option"
-                    onclick="OnStartGame('${game.gameId}')">
+                    onclick="document.querySelector('unity-player').start('${game.gameId}')"')">
                     <i class="bi bi-play-fill"></i>
                     Play
                 </div>
@@ -199,7 +199,7 @@ function BuildTooltipOptionsHTML(game){
     if (true) {
         options += `
             <a class="game-tooltip-option"
-                onclick="document.getElementById('achievementsFrame').contentWindow.OnShowAchievements('${game.gameId}')">
+                onclick="document.querySelector('achievements-panel').show('${game.gameId}')">
                 <i class="bi bi-trophy"></i>
                 Achievements
             </a>
