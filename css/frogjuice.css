@@ -44,6 +44,15 @@
 /*---------------------------------------
   GLOBAL STYLES
 -----------------------------------------*/
+html {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* old Edge/IE */
+}
+
+html::-webkit-scrollbar {
+  display: none;                /* Chrome, Safari, Edge */
+}
+
 body {
   background-color: var(--white-color);
   font-family: var(--body-font-family);

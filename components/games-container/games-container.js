@@ -1,19 +1,32 @@
 import { games } from "./gamesData.js";
+import {
+    initTooltip,
+    showTooltip,
+    hideTooltip,
+    isTooltipActive,
+    getTooltipGameId,
+    isTooltipOpenFor,
+} from "../game-tooltip/game-tooltip.js";
 
 window.OnClickGame = OnClickGame;
 window.OnHoverGame = OnHoverGame;
 window.OnUnhoverGame = OnUnhoverGame;
 
-let tooltipGameId = "";
-
 Start();
 async function Start(){
-    await LoadTemplates();
+    try {
+        await LoadTemplates();
 
-    SortGames();
-    BuildGameContainer();
-    InitCovers();
-    AddPageClickListener();
+        SortGames();
+        BuildGameContainer();
+        InitCovers();
+        InitTooltip();
+
+        await WaitForPosters();
+    } finally {
+        // Tells the boot screen the site is ready (also if something above failed)
+        window.dispatchEvent(new Event("site-ready"));
+    }
 }
 
 async function LoadTemplates(){
@@ -73,7 +86,7 @@ function BuildGameContainer(){
         // INTERACTION
         const card = clone.querySelector("[data-game-card]");
 
-        card.onclick = () => OnClickGame(game.gameId);
+        card.onclick = (e) => OnClickGame(game.gameId, e);
         card.onmouseenter = () => OnHoverGame(game.gameId);
         card.onmouseout = () => OnUnhoverGame(game.gameId);
 
@@ -92,12 +105,31 @@ function InitCovers(){
     });
 }
 
-function AddPageClickListener() {
-    console.log("%c Add Click Listener", "color: lightyellow;");
-    document.addEventListener("click", (e) => {
-        if(!IsTooltipActive()) return;
-        if(e.target.closest(`#${CSS.escape(tooltipGameId)}`)) return;
-        OnPageWasClickedOutsideGames();
+// Resolves once every cover poster has loaded. A poster that fails to load
+// (missing file) counts as done too, so one bad image can't block the site.
+function WaitForPosters(){
+    console.log("%c Wait For Posters", "color: lightyellow;");
+
+    const loads = games.map(game => new Promise(resolve => {
+        const video = document.getElementById(game.gameId);
+        if(!video || !video.poster) return resolve();
+
+        // Preloading through an Image puts the file in the browser cache,
+        // so the <video poster> shows instantly afterwards
+        const img = new Image();
+        img.onload = img.onerror = resolve;
+        img.src = video.poster;
+    }));
+
+    return Promise.all(loads);
+}
+
+// The tooltip handles its own page-click listener. The container only tells it
+// what counts as "inside" (the game's cover) and what to do when it was clicked outside.
+function InitTooltip(){
+    initTooltip({
+        isInsideOwner: (target, gameId) => !!target.closest(`#${CSS.escape(gameId)}`),
+        onClickedOutside: (gameId) => StopAnim(gameId),
     });
 }
 //#endregion
@@ -106,14 +138,6 @@ function AddPageClickListener() {
 function GetGameById(gameId){
     var game = games.find(g => g.gameId === gameId);
     return game;
-}
-
-function EqualsTooltipId(gameId){
-    return gameId == tooltipGameId;
-}
-
-function IsTooltipActive(){
-    return tooltipGameId != "";
 }
 //#endregion
 
@@ -138,11 +162,11 @@ function StopAnim(gameId){
 }
 
 function OnHoverGame(gameId){
-    if(EqualsTooltipId(gameId)) return;
-    if(IsTooltipActive()){
-        console.log("Tooltip still open ["+tooltipGameId+"]");
-        StopAnim(tooltipGameId);
-        RemoveExistingTooltip();
+    if(isTooltipOpenFor(gameId)) return;
+    if(isTooltipActive()){
+        console.log("Tooltip still open ["+getTooltipGameId()+"]");
+        StopAnim(getTooltipGameId());
+        hideTooltip();
     }
 
     console.log("%c > ENTER ["+gameId+"]", "color: lightblue;");
@@ -150,133 +174,16 @@ function OnHoverGame(gameId){
 }
 
 function OnUnhoverGame(gameId){
-    if(EqualsTooltipId(gameId)) return;
-    
+    if(isTooltipOpenFor(gameId)) return;
+
     console.log("%c > LEAVE ["+gameId+"]", "color: orange;");
     StopAnim(gameId);
 }
 
-function OnClickGame(gameId){
+// After a click the tooltip takes over
+function OnClickGame(gameId, e = window.event){
     console.log("%c > CLICK ["+gameId+"]", "color: lightgreen;");
     var game = GetGameById(gameId);
-    RemoveExistingTooltip();
-    var optionsHTML = BuildTooltipOptionsHTML(game);
-    var tooltip = BuildTooltipElement(game, optionsHTML);    
-    ActivateTooltip(tooltip, game);
-}
-//#endregion
-
-//#region TOOLTIP
-function BuildTooltipOptionsHTML(game){
-    // Build options dynamically
-    var options = "";
-
-    var isMobile = navigator.userAgentData
-    ? navigator.userAgentData.mobile
-    : /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
-
-    var isPC = !isMobile;
-
-    if (game.canBePlayed) {
-        if (isPC) {
-            options += `
-                <div class="game-tooltip-option play-now-option"
-                    onclick="document.querySelector('unity-player').start('${game.gameId}')"')">
-                    <i class="bi bi-play-fill"></i>
-                    Play
-                </div>
-            `;
-        } else {
-            options += `
-                <div class="game-tooltip-option play-now-option disabled">
-                    <i class="bi bi-pc-display"></i>
-                    Can't be played on your device
-                </div>
-            `;
-        }
-    }
-
-    if (true) {
-        options += `
-            <a class="game-tooltip-option"
-                onclick="document.querySelector('achievements-panel').show('${game.gameId}')">
-                <i class="bi bi-trophy"></i>
-                Achievements
-            </a>
-        `;
-    }
-
-    if (game.steamPage) {
-        options += `
-            <a class="game-tooltip-option"
-            href="${game.steamPage}"
-            target="_blank"
-            rel="noopener noreferrer">
-                <i class="bi bi-steam"></i>
-                Steam page
-            </a>
-        `;
-    }
-
-    if (game.itchPage) {
-        options += `
-            <a class="game-tooltip-option"
-            href="${game.itchPage}"
-            target="_blank"
-            rel="noopener noreferrer">
-                <i class="bi bi-controller"></i>
-                Itch.io page
-            </a>
-        `;
-    }
-
-    return options;
-}
-
-function BuildTooltipElement(game, options){
-    var tooltip = document.createElement("div");
-    tooltip.id = "gameTooltip";   
-    tooltip.innerHTML = `
-        <div class="game-tooltip-title">
-            <i class="bi bi-joystick"></i>
-            ${game.gameId}
-        </div>
-        ${options}
-    `;
-
-    tooltip.style.position = "absolute";
-    tooltip.style.left = event.pageX + "px";
-    tooltip.style.top = event.pageY + "px";
-    tooltip.style.background = "#222";
-    tooltip.style.color = "#fff";
-    tooltip.style.padding = "8px";
-    tooltip.style.borderRadius = "6px";
-    tooltip.style.zIndex = "9999";
-
-    return tooltip;
-}
-
-function ActivateTooltip(tooltip, game){
-    document.body.appendChild(tooltip);
-    tooltipGameId = game.gameId;
-}
-
-function OnPageWasClickedOutsideGames(){
-    StopAnim(tooltipGameId);
-    RemoveExistingTooltip();
-}
-
-function RemoveExistingTooltip(){
-    var existingTooltip = document.getElementById("gameTooltip");
-    if (existingTooltip) {
-        existingTooltip.remove();
-        tooltipGameId = "";
-    }
-}
-//#endregion
-
-//#region TOOLTIP INTERACTION
-function OnShowAchievements(gameId){
-    console.log("OnShowAchievements");
+    showTooltip(game, e.pageX, e.pageY);
 }
 //#endregion

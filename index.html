@@ -2,6 +2,7 @@
 
 <html lang="en">
     <head>
+        <script src="components/boot-screen/boot-screen.js"></script>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Frogjuice Studio">
@@ -11,6 +12,10 @@
     </head>
 
     <body>
+        <!-- BOOT SEQUENCE  -->
+        <boot-screen></boot-screen>
+        <!-- BOOT SEQUENCE END -->
+         
         <!-- NAVBAR  -->
         <nav class="navbar navbar-expand-lg">                
             <div class="container frosted-background">
@@ -127,12 +132,6 @@
         <!--FOOTER END -->
 
         <!-- UNITY -->
-        <!-- <div id="unityBackdrop" class="unity-backdrop"></div>
-        <div id="unityContainer" class="unity-container">
-            <em id="unityFocusPrompt" class="text-white">click to focus</em>
-            <button id="closeUnity" class="unity-close" type="button">✕</button>
-            <iframe id="unityFrame" class="unity-overlay" src=""></iframe>
-        </div> -->
         <script type="module" src="components/unity-player/unity-player.js"></script>
         <unity-player></unity-player>
         <!-- UNITY END -->
@@ -176,8 +175,10 @@
 <link href="css/bootstrap.min.css" rel="stylesheet">
 <link href="css/bootstrap-icons.css" rel="stylesheet">
 <link href="css/vegas.min.css" rel="stylesheet">
-<link href="css/my.css" rel="stylesheet">
+<!-- FROGJUCIE -->
+<link href="css/frogjuice.css" rel="stylesheet">
 <link href="css/tooltip.css" rel="stylesheet">
+
 
 
 <!-- JAVASCRIPT -->
@@ -186,10 +187,8 @@
 <script src="js/jquery.sticky.js"></script>
 <script src="js/click-scroll.js"></script>
 <script src="js/vegas.min.js"></script>
-<script src="js/custom.js"></script>
-<script src="js/my.js"></script>
-
-<!-- COMPONENT MODULES -->
+<!-- FROGJUCIE -->
+<script src="js/frogjuice.js"></script>
 <script type="module" src="./js/savedata-loader.js"></script>
 <script type="module" src="components/games-container/games-container.js"></script>
 
