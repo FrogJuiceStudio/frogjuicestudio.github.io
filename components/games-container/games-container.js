@@ -15,18 +15,31 @@ window.OnUnhoverGame = OnUnhoverGame;
 Start();
 async function Start(){
     try {
+        ReportBoot("Booting up...", 0.05);
         await LoadTemplates();
 
+        ReportBoot("Loading game data...", 0.2);
         SortGames();
         BuildGameContainer();
         InitCovers();
         InitTooltip();
 
+        ReportBoot("Loading game data...", 0.3);
         await WaitForPosters();
     } finally {
-        // Tells the boot screen the site is ready (also if something above failed)
+        // Tells the boot screen the site is ready (also if something above failed).
+        // The flag covers the case where the boot screen starts listening late.
+        window.__siteReady = true;
         window.dispatchEvent(new Event("site-ready"));
     }
+}
+
+// Reports loading progress to the boot screen, which shows the text and fills
+// its progress bar. progress goes from 0 to 1. The last report is also kept on
+// window so a boot screen that starts listening late can still pick it up.
+function ReportBoot(text, progress){
+    window.__bootStatus = { text, progress };
+    window.dispatchEvent(new CustomEvent("site-status", { detail: { text, progress } }));
 }
 
 async function LoadTemplates(){
@@ -107,17 +120,27 @@ function InitCovers(){
 
 // Resolves once every cover poster has loaded. A poster that fails to load
 // (missing file) counts as done too, so one bad image can't block the site.
+// Reports progress to the boot screen after each poster (30% to 100%).
 function WaitForPosters(){
     console.log("%c Wait For Posters", "color: lightyellow;");
 
+    const total = games.length;
+    let done = 0;
+
     const loads = games.map(game => new Promise(resolve => {
+        const finish = () => {
+            done++;
+            ReportBoot("Loading game data...", 0.3 + 0.7 * (done / total));
+            resolve();
+        };
+
         const video = document.getElementById(game.gameId);
-        if(!video || !video.poster) return resolve();
+        if(!video || !video.poster) return finish();
 
         // Preloading through an Image puts the file in the browser cache,
         // so the <video poster> shows instantly afterwards
         const img = new Image();
-        img.onload = img.onerror = resolve;
+        img.onload = img.onerror = finish;
         img.src = video.poster;
     }));
 
