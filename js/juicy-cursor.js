@@ -3,28 +3,23 @@
     //  CONFIG — COLORS & AMOUNTS
     // ============================================================
 
-    // Which cursor from cursor-designs.js to draw
     const CURSOR_NAME = "carton";
 
-    // Colors (one color = solid, multiple = cycle through them)
     const TRAIL_COLORS  = ["#ff86b3", "#ff9ec4"];
     const SPLASH_COLORS = ["#ff86b3", "#ff86b3", "#ff9ec4"];
     const HOVER_COLORS  = ["#ff86b3", "#ff86b3", "#ff9ec4"];
 
-    // Particle amounts
-    const SPLASH_COUNT = 30;        // particles per click
-    const HOVER_BURST  = 12;        // burst when first hovering a button
-    const HOVER_STREAM = 2;         // particles per hover tick
-    const HOVER_RATE   = 30;        // ms between hover ticks
+    const SPLASH_COUNT = 30;
+    const HOVER_BURST  = 12;
+    const HOVER_STREAM = 2;
+    const HOVER_RATE   = 30;
 
-    // Trail lifetime (lower = lasts longer, higher = fades faster)
-    const TRAIL_DECAY  = 0.02;
+    const TRAIL_DECAY  = 0.04;
 
     // ============================================================
     //  NO NEED TO EDIT BELOW
     // ============================================================
 
-    // ---- Create the particle canvas once ----
     const canvas = document.createElement("canvas");
     canvas.id = "juice-click-canvas";
     Object.assign(canvas.style, {
@@ -47,8 +42,9 @@
     let mouseY = -100;
     let cursorVisible = false;
     let cursorHover = false;
+    let isOverUnity = false;
 
-    // ---- Hide native cursor on desktop (including Shadow DOM) ----
+    // ---- Hide native cursor everywhere EXCEPT Unity player ----
     if (!isTouch) {
         const hideCss = `cursor: none !important;`;
 
@@ -62,7 +58,19 @@
                     if (!el.shadowRoot.querySelector("style[data-juicy-cursor-hide]")) {
                         const s = document.createElement("style");
                         s.setAttribute("data-juicy-cursor-hide", "");
-                        s.textContent = `*, *::before, *::after { ${hideCss} }`;
+                        s.textContent = `
+                            *, *::before, *::after { ${hideCss} }
+                            .unity-container, .unity-container *,
+                            .unity-overlay,
+                            .unity-close,
+                            #unityFocusPrompt {
+                                cursor: auto !important;
+                            }
+                            .unity-close,
+                            #unityFocusPrompt {
+                                cursor: pointer !important;
+                            }
+                        `;
                         el.shadowRoot.appendChild(s);
                     }
                     patchShadowRoots(el.shadowRoot);
@@ -78,6 +86,69 @@
         });
         window.addEventListener("load", () => patchShadowRoots(document));
         setTimeout(() => patchShadowRoots(document), 1000);
+    }
+
+    // ---- Unity detection ----
+    function getUnityPlayer() {
+        return document.querySelector("unity-player");
+    }
+
+    function getUnityParts() {
+        const player = getUnityPlayer();
+        if (!player || !player.shadowRoot) return {};
+        return {
+            player,
+            container: player.shadowRoot.getElementById("unityContainer"),
+            backdrop: player.shadowRoot.getElementById("unityBackdrop"),
+            frame: player.shadowRoot.getElementById("unityFrame")
+        };
+    }
+
+    function isUnityOpen() {
+        const { container, backdrop } = getUnityParts();
+        return !!(
+            (container && !container.hidden) ||
+            (backdrop && !backdrop.hidden)
+        );
+    }
+
+    function isPointOverUnity(x, y) {
+        const { container } = getUnityParts();
+        if (!container || container.hidden) return false;
+
+        const r = container.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    }
+
+    function isUnityFocused() {
+        const { player, frame } = getUnityParts();
+        if (!player) return false;
+
+        // Active element inside the shadow root (iframe itself)
+        const shadowActive = player.shadowRoot?.activeElement;
+        if (shadowActive === frame) return true;
+
+        // Iframes can also steal focus from the main document:
+        // when an iframe inside a shadow root is focused, document.activeElement
+        // becomes the host (<unity-player>).
+        if (document.activeElement === player) return true;
+
+        return false;
+    }
+
+    function hideForUnity() {
+        if (isOverUnity) return;
+        isOverUnity = true;
+        cursorVisible = false;
+        cursorHover = false;
+        trailPoints = [];
+        splashParticles = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function unhideForUnity() {
+        if (!isOverUnity) return;
+        isOverUnity = false;
     }
 
     function resize() {
@@ -150,7 +221,6 @@
         return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // ---- Click Splash Particles ----
     function spawnJuice(x, y) {
         for (let i = 0; i < SPLASH_COUNT; i++) {
             const angle = Math.random() * Math.PI * 2;
@@ -170,7 +240,6 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    // ---- Hover Sprinkle Particles ----
     function spawnHoverSprinkle(x, y) {
         const angle = Math.random() * Math.PI * 2;
         const dist = 10 + Math.random() * 16;
@@ -191,7 +260,6 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    // ---- Line Trail ----
     function addTrailPoint(x, y) {
         trailPoints.push({
             x,
@@ -211,7 +279,6 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    // ---- Interactive hover detection (works through Shadow DOM) ----
     const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, [role='button'], .hud-button, .username, .close-button";
 
     function isInteractiveTarget(event) {
@@ -229,7 +296,12 @@
     function tick(now) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Spawn stream of sprinkles while hovering buttons
+        // Hide custom cursor while Unity is focused OR pointer is over Unity
+        if (isOverUnity || isUnityFocused()) {
+            rafId = requestAnimationFrame(tick);
+            return;
+        }
+
         if (cursorHover && cursorVisible && now - lastHoverSprinkle > HOVER_RATE) {
             lastHoverSprinkle = now;
             for (let i = 0; i < HOVER_STREAM; i++) {
@@ -237,7 +309,6 @@
             }
         }
 
-        // ---- Draw splash particles ----
         for (let i = splashParticles.length - 1; i >= 0; i--) {
             const p = splashParticles[i];
             p.x += p.vx;
@@ -266,7 +337,6 @@
             ctx.restore();
         }
 
-        // ---- Update and draw line trail ----
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
@@ -293,7 +363,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // ---- Draw the selected cursor ----
         if (!isTouch && cursorVisible && window.JUICY_CURSORS?.[CURSOR_NAME]) {
             window.JUICY_CURSORS[CURSOR_NAME](ctx, mouseX, mouseY, cursorHover ? 1.15 : 1);
         }
@@ -305,8 +374,16 @@
         }
     }
 
-    // ---- Events ----
     document.addEventListener("pointermove", function (event) {
+        const overUnity = isUnityOpen() && isPointOverUnity(event.clientX, event.clientY);
+
+        if (overUnity || isUnityFocused()) {
+            hideForUnity();
+            return;
+        }
+
+        unhideForUnity();
+
         mouseX = event.clientX;
         mouseY = event.clientY;
         cursorVisible = !isTouch;
@@ -324,18 +401,53 @@
     }, { passive: true });
 
     document.addEventListener("pointerdown", function (event) {
+        if (isOverUnity || isUnityFocused()) return;
         if (event.button !== 0 && event.pointerType === "mouse") return;
 
         playSquishSound();
         spawnJuice(event.clientX, event.clientY);
     }, { passive: true });
 
-    // Hide cursor if pointer leaves the window
     document.addEventListener("pointerleave", function () {
         cursorVisible = false;
         cursorHover = false;
     });
+
     document.addEventListener("pointerenter", function () {
         cursorVisible = !isTouch;
     });
+
+    // Show/hide when Unity focus changes (listen for focus events inside the shadow root too)
+    function bindUnityFocus() {
+        const { player, frame } = getUnityParts();
+        if (!player) return;
+
+        if (!player.dataset.juicyFocusBound) {
+            player.dataset.juicyFocusBound = "1";
+            player.addEventListener("focusin", () => {
+                isOverUnity = true;
+                cursorVisible = false;
+            });
+            player.addEventListener("focusout", () => {
+                if (!isUnityFocused()) {
+                    isOverUnity = false;
+                }
+            });
+        }
+
+        if (frame && !frame.dataset.juicyFocusBound) {
+            frame.dataset.juicyFocusBound = "1";
+            frame.addEventListener("focus", () => {
+                isOverUnity = true;
+                cursorVisible = false;
+            });
+            frame.addEventListener("blur", () => {
+                isOverUnity = false;
+            });
+        }
+    }
+
+    bindUnityFocus();
+    const unityObserver = new MutationObserver(bindUnityFocus);
+    unityObserver.observe(document.body, { childList: true, subtree: true });
 })();

@@ -1,3 +1,7 @@
+// ---- Pick which avatar design to use ----
+// Available: "frog" | "carton" | "droplet" | "lotus"
+const AVATAR_NAME = "frog";
+
 class PlayerHUD extends HTMLElement {
 
     constructor() {
@@ -279,6 +283,42 @@ class PlayerHUD extends HTMLElement {
         // OPTIONAL PARENT MESSAGE COMPATIBILITY
 
         window.addEventListener("message", this.handleMessage);
+
+
+        // INITIALIZE AVATAR
+
+        this.initializeAvatar();
+    }
+
+
+    // AVATAR
+
+    initializeAvatar() {
+
+        this.avatarEl = this.shadowRoot.querySelector(".avatar");
+
+        if (!this.avatarEl) return;
+
+        const src = window.JUICY_AVATARS?.[AVATAR_NAME];
+
+        if (!src) {
+            console.warn(
+                `Avatar "${AVATAR_NAME}" not found in JUICY_AVATARS. ` +
+                `Available:`, Object.keys(window.JUICY_AVATARS || {})
+            );
+            return;
+        }
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = AVATAR_NAME;
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        img.style.display = "block";
+
+        this.avatarEl.innerHTML = "";
+        this.avatarEl.appendChild(img);
     }
 
 
