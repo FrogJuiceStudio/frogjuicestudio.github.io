@@ -28,7 +28,6 @@ const StoredFlags = LoadFlags();
 
 export const DevFlags = new Proxy(
     {
-        dev: false,
         ...StoredFlags
     },
     {

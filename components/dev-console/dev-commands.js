@@ -69,16 +69,35 @@ const ApplyNameSpacing = (NameElement, DescriptionElement, Name) => {
     }
 };
 
-export const DevCommands = [
+// ==============================================
+// TOGGLEABLE FLAG COMMAND FACTORY
+//
+// BUILDS A "<name> [true/false]" COMMAND THAT SETS,
+// CLEARS OR TOGGLES ONE DevFlags PROPERTY. USED FOR
+// EVERY PLAIN ON/OFF FLAG SO THE true/false/TOGGLE
+// LOGIC ONLY EXISTS IN ONE PLACE.
+// ==============================================
 
-    // ==============================================
-    // DEV
-    // ==============================================
+const CreateToggleFlagCommand = ({
+    Name,
+    Description,
+    FlagName = Name,
+    Label = `${Name} mode`,
+    Default = false,
+    DevOnly = false
+}) => {
 
-    {
-        Name: "dev",
-        Description: "sets developer mode.",
-        DevOnly: false,
+    // SEED THE FLAG'S STARTING VALUE THE FIRST TIME IT'S
+    // EVER SEEN (NOTHING STORED FOR IT YET).
+
+    if (DevFlags[FlagName] === undefined) {
+        DevFlags[FlagName] = Default;
+    }
+
+    return {
+        Name,
+        Description,
+        DevOnly,
 
         Execute: ({ Args }) => {
 
@@ -87,30 +106,132 @@ export const DevCommands = [
             // SET EXPLICIT VALUE.
 
             if (Argument === "true") {
-                DevFlags.dev = true;
+                DevFlags[FlagName] = true;
             }
 
             else if (Argument === "false") {
-                DevFlags.dev = false;
+                DevFlags[FlagName] = false;
             }
 
             // TOGGLE VALUE.
 
             else if (Argument === undefined) {
-                DevFlags.dev = !DevFlags.dev;
+                DevFlags[FlagName] = !DevFlags[FlagName];
             }
 
             // INVALID ARGUMENT.
 
             else {
                 return {
-                    Message: "Usage: dev [true/false]",
+                    Message: `Usage: ${Name} [true/false]`,
                     Type: "error"
                 };
             }
 
             return {
-                Message: `dev mode ${DevFlags.dev ? "enabled" : "disabled"}.`,
+                Message: `${Label} ${DevFlags[FlagName] ? "enabled" : "disabled"}.`,
+                Type: "success"
+            };
+        }
+    };
+};
+
+export const DevCommands = [
+
+    // ==============================================
+    // DEV
+    // ==============================================
+
+    CreateToggleFlagCommand({
+        Name: "dev",
+        Description: "sets developer mode.",
+        Default: true
+    }),
+
+    // ==============================================
+    // DEBUG
+    // ==============================================
+
+    CreateToggleFlagCommand({
+        Name: "debug",
+        Description: "sets debug mode.",
+        Default: true
+    }),
+
+    // ==============================================
+    // BOOTSCREEN
+    // ==============================================
+
+    CreateToggleFlagCommand({
+        Name: "bootscreen",
+        Description: "sets local bootscreen visibility.",
+        Label: "local bootscreen",
+        Default: true
+    }),
+
+    // ==============================================
+    // RESET
+    // ==============================================
+
+    {
+        Name: "reset",
+        Description: "wipes local storage, cookies and caches, then reloads.",
+        DevOnly: true,
+
+        Execute: () => {
+
+            // LOCAL STORAGE (INCLUDES SAVE DATA AND DEV FLAGS).
+
+            try {
+                localStorage.clear();
+            } catch (Error) {
+                console.error("Could not clear localStorage:", Error);
+            }
+
+            // SESSION STORAGE.
+
+            try {
+                sessionStorage.clear();
+            } catch (Error) {
+                console.error("Could not clear sessionStorage:", Error);
+            }
+
+            // COOKIES.
+
+            try {
+                for (const Cookie of document.cookie.split(";")) {
+                    const Name = Cookie.split("=")[0].trim();
+
+                    if (!Name) continue;
+
+                    document.cookie =
+                        `${Name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+                }
+            } catch (Error) {
+                console.error("Could not clear cookies:", Error);
+            }
+
+            // CACHE STORAGE (SERVICE WORKER CACHES, IF ANY).
+
+            if (window.caches?.keys) {
+                caches.keys()
+                    .then((Keys) => Promise.all(
+                        Keys.map((Key) => caches.delete(Key))
+                    ))
+                    .catch((Error) => {
+                        console.error("Could not clear caches:", Error);
+                    });
+            }
+
+            // GIVE THE MESSAGE A MOMENT TO BE READ BEFORE THE
+            // RELOAD WIPES THE CONSOLE OUT FROM UNDER IT.
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 600);
+
+            return {
+                Message: "Local data wiped. Reloading...",
                 Type: "success"
             };
         }
@@ -261,6 +382,20 @@ export const DevCommands = [
                 Message: `Flags panel ${Console.IsFlagsPanelOpen ? "shown." : "hidden."}`,
                 Type: "success"
             };
+        }
+    },
+
+    // ==============================================
+    // RELOAD
+    // ==============================================
+
+    {
+        Name: "reload",
+        Description: "reload the page.",
+        DevOnly: false,
+
+        Execute: () => {
+            window.location.reload();
         }
     },
 

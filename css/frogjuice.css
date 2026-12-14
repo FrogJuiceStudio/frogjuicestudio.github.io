@@ -644,32 +644,6 @@ ul li {
     height: 225px;
   }
 
-  /* Timeline */
-  /* .timeline::after {
-    left: 31px;
-  }
-
-  .timeline-container {
-    width: 100%;
-    padding-left: 70px;
-    padding-right: 25px;
-  }
-
-  .timeline-container::before {
-    left: 58px;
-    border: medium solid white;
-    border-width: 20px 20px 20px 0;
-    border-color: transparent white transparent transparent;
-  }
-
-  .timeline-container-left::after,
-  .timeline-container-right::after {
-    left: 6px;
-  }
-
-  .timeline-container-right {
-    left: 0%;
-  }*/
 } 
 
 
@@ -728,41 +702,6 @@ ul li {
     height: 200px;
   }
 
-  /* Booking */
-  /* .booking-form {
-    padding: 35px;
-  } */
-
-  /* Opening hours */
-  /* .opening-hours-list li {
-    font-size: 12px;
-  } */
-
-  /* Reviews */
-  /* .reviews-block-image-wrap {
-    flex-direction: column;
-  }
-
-  .reviews-block-image {
-    margin-bottom: 15px;
-  } */
-
-  /* Timeline */
-  /* .timeline-container {
-    padding-left: 55px;
-  }
-
-  .timeline-container::before {
-    left: 44px;
-    border: medium solid white;
-    border-width: 15px 15px 15px 0;
-    border-color: transparent white transparent transparent;
-  }
-
-  .timeline-container-left::before,
-  .timeline-container-right::before {
-    top: 13px;
-  } */
 }
 
 

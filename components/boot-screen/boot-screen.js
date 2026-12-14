@@ -114,7 +114,7 @@
   const shouldSkipBoot = () =>
     isLocal() &&
     window.CONFIG !== undefined &&
-    window.CONFIG.SHOW_BOOTSCREEN_LOCALLY !== true;
+    window.CONFIG.SHOW_BOOTSCREEN !== true;
 
   const randomBetween = (min, max) => min + Math.random() * (max - min);
 
