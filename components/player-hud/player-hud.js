@@ -1,4 +1,3 @@
-
 class PlayerHUD extends HTMLElement {
 
     constructor() {
@@ -22,12 +21,16 @@ class PlayerHUD extends HTMLElement {
 
             const [html, css] = await Promise.all([
                 fetch(htmlURL).then(response => {
-                    if (!response.ok) throw new Error("Could not load player-hud.html");
+                    if (!response.ok) {
+                        throw new Error("Could not load player-hud.html");
+                    }
                     return response.text();
                 }),
 
                 fetch(cssURL).then(response => {
-                    if (!response.ok) throw new Error("Could not load player-hud.css");
+                    if (!response.ok) {
+                        throw new Error("Could not load player-hud.css");
+                    }
                     return response.text();
                 })
             ]);
@@ -58,113 +61,128 @@ class PlayerHUD extends HTMLElement {
     }
 
 
-async loadSavePanel() {
+    // LOAD SAVING PANEL
 
-    const container = this.shadowRoot.querySelector(
-        "#panel-saving .panel-content"
-    );
+    async loadSavePanel() {
 
-    const url = new URL("./save-panel.html", import.meta.url);
-
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Could not load save-panel.html");
-        }
-
-        container.innerHTML = await response.text();
-
-    } catch (error) {
-        console.error("Saving panel loading failed:", error);
-        container.textContent = "Could not load saving panel.";
-    }
-}
-
-
-initializeSavingPanel() {
-
-    const downloadButton = this.shadowRoot.getElementById("downloadSaveButton");
-    const uploadButton = this.shadowRoot.getElementById("uploadSaveButton");
-    const fileInput = this.shadowRoot.getElementById("uploadSaveInput");
-    const status = this.shadowRoot.getElementById("savingStatus");
-
-    // DOWNLOAD JSON
-    downloadButton.addEventListener("click", () => {
-
-        const saveData = {
-            username: this.usernameText.textContent,
-            trophies: [],
-            loot: []
-        };
-
-        const blob = new Blob(
-            [JSON.stringify(saveData, null, 2)],
-            { type: "application/json" }
+        const container = this.shadowRoot.querySelector(
+            "#panel-saving .panel-content"
         );
 
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
+        if (!container) return;
 
-        link.href = url;
-        link.download = "game-save.json";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        status.textContent = "Save downloaded!";
-    });
-
-
-    // OPEN FILE SELECTOR
-    uploadButton.addEventListener("click", () => {
-        fileInput.click();
-    });
-
-
-    // UPLOAD JSON
-    fileInput.addEventListener("change", async () => {
-
-        const file = fileInput.files[0];
-
-        if (!file) return;
+        const url = new URL("./save-panel.html", import.meta.url);
 
         try {
+            const response = await fetch(url);
 
-            const data = JSON.parse(await file.text());
-
-            if (!data || typeof data !== "object" || Array.isArray(data)) {
-                throw new Error("Invalid save file");
+            if (!response.ok) {
+                throw new Error("Could not load save-panel.html");
             }
 
-            if (typeof data.username === "string") {
-                this.usernameText.textContent = data.username;
-                localStorage.setItem("playerUsername", data.username);
-            }
-
-            // Restore trophies and loot here.
-
-            status.textContent = "Save loaded successfully!";
+            container.innerHTML = await response.text();
 
         } catch (error) {
+            console.error("Saving panel loading failed:", error);
+            container.textContent = "Could not load saving panel.";
+        }
+    }
 
-            status.textContent = "Invalid save file!";
-            console.error(error);
 
+    // SAVING PANEL BUTTONS
+
+    initializeSavingPanel() {
+
+        const downloadButton = this.shadowRoot.getElementById("downloadSaveButton");
+        const uploadButton = this.shadowRoot.getElementById("uploadSaveButton");
+        const fileInput = this.shadowRoot.getElementById("uploadSaveInput");
+        const status = this.shadowRoot.getElementById("savingStatus");
+
+        // Stop if the saving panel does not contain these elements
+        if (!downloadButton || !uploadButton || !fileInput || !status) {
+            return;
         }
 
-        fileInput.value = "";
-    });
-}
+        // DOWNLOAD JSON
+        downloadButton.addEventListener("click", () => {
+
+            const saveData = {
+                username: this.usernameText.textContent,
+                trophies: [],
+                loot: []
+            };
+
+            const blob = new Blob(
+                [JSON.stringify(saveData, null, 2)],
+                { type: "application/json" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "game-save.json";
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            status.textContent = "Save downloaded!";
+        });
 
 
+        // OPEN FILE SELECTOR
+        uploadButton.addEventListener("click", () => {
+            fileInput.click();
+        });
+
+
+        // UPLOAD JSON
+        fileInput.addEventListener("change", async () => {
+
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            try {
+
+                const data = JSON.parse(await file.text());
+
+                if (!data || typeof data !== "object" || Array.isArray(data)) {
+                    throw new Error("Invalid save file");
+                }
+
+                if (typeof data.username === "string") {
+                    this.usernameText.textContent = data.username;
+                    localStorage.setItem("playerUsername", data.username);
+                }
+
+                // Restore trophies and loot here.
+
+                status.textContent = "Save loaded successfully!";
+
+            } catch (error) {
+
+                status.textContent = "Invalid save file!";
+                console.error(error);
+
+            }
+
+            fileInput.value = "";
+        });
+    }
+
+
+    // CLEANUP
 
     disconnectedCallback() {
+
         window.removeEventListener("resize", this.handleResize);
         document.removeEventListener("keydown", this.handleKeydown);
         window.removeEventListener("message", this.handleMessage);
     }
 
+
+    // INITIALIZE HUD
 
     initialize() {
 
@@ -176,15 +194,21 @@ initializeSavingPanel() {
         this.resizeHUD();
 
 
-        // POPUPS
+        // BUTTONS AND POPUPS
 
-        this.shadowRoot.querySelectorAll(".hud-button").forEach(button => {
+        const buttonRow = this.shadowRoot.querySelector(".button-row");
 
-            button.addEventListener("click", () => {
-                this.openPanel(button.dataset.panel);
-            });
+        // Event delegation also supports buttons added later
+        buttonRow.addEventListener("click", event => {
+
+            const button = event.target.closest(".hud-button");
+
+            if (!button || !buttonRow.contains(button)) return;
+
+            this.openPanel(button.dataset.panel);
 
         });
+
 
         this.shadowRoot.querySelectorAll(".close-button").forEach(button => {
 
@@ -279,6 +303,8 @@ initializeSavingPanel() {
     // POPUPS
 
     openPanel(name) {
+
+        if (!name) return;
 
         const panel = this.shadowRoot.getElementById("panel-" + name);
 
@@ -388,4 +414,6 @@ initializeSavingPanel() {
 
 // REGISTER COMPONENT
 
-customElements.define("player-hud", PlayerHUD);
+if (!customElements.get("player-hud")) {
+    customElements.define("player-hud", PlayerHUD);
+}

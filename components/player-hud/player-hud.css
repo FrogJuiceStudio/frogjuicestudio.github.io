@@ -1,4 +1,3 @@
-
 :host {
     position: fixed;
     inset: 0;
@@ -29,48 +28,114 @@
     transform-origin: bottom right;
     transform: scale(var(--hud-scale, 0.45));
 
-    pointer-events: none;
-}
-
-.button-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 24px;
-
+    /* Allow hover detection */
     pointer-events: auto;
 }
 
-.hud-button {
-    width: 68px;
-    height: 62px;
-    flex: 0 0 68px;
 
+/* BUTTONS */
+.button-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+    width: 250px; /* matches avatar outer width */
+    margin-bottom: 10px;
+
+    pointer-events: auto;
+
+    /* Hidden by default */
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 200ms ease,
+        visibility 200ms ease;
+}
+
+/* Show buttons when hovering over HUD */
+.player-hud:hover .button-row {
+    opacity: 1;
+    visibility: visible;
+}
+
+.hud-button {
+    width: 62px;
+    height: 62px;
+    flex: 0 0 auto;
+    padding: 0;
+
+    display: inline-flex;
+    flex-direction: row-reverse; /* icon on right, text grows left */
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.18);
+
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.15),
+        0 6px 18px rgba(0, 0, 0, 0.25);
+
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        width 180ms ease,
+        background 140ms ease,
+        transform 140ms ease,
+        filter 140ms ease;
+}
+
+.hud-icon {
+    flex: 0 0 auto;
     display: grid;
     place-items: center;
+    font-size: 24px;
+    line-height: 1;
+}
 
-    border: 3px solid rgba(220, 220, 220, 0.9);
-    background: #ffda55;
-    color: #242424;
-
-    font-size: 30px;
-    cursor: pointer;
-
-    transition: transform 140ms ease, filter 140ms ease;
+.hud-label {
+    display: none; /* takes 0 space when collapsed so icon centers */
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
 .hud-button:hover {
+    width: 160px;
+    padding: 0 15px 0 14px;
+    justify-content: space-between;
     transform: translateY(-3px);
-    filter: brightness(1.08);
+    background: rgba(255, 255, 255, 0.28);
+    filter: brightness(1.06);
 }
 
+.hud-button:hover .hud-label {
+    display: inline;
+}
+
+
+/* AVATAR */
 .avatar {
     width: 240px;
     height: 225px;
     background: #a9ffb5;
     border: 5px solid rgba(235, 235, 235, 0.95);
-    pointer-events: none;
+
+    /* Allow hover detection */
+    pointer-events: auto;
 }
 
 .username {
