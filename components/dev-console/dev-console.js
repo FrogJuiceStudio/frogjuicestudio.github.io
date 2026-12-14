@@ -227,7 +227,8 @@ class DevConsole extends HTMLElement {
                 }
 
                 .dev-status {
-                    font-size: 13px;
+                    font-size: 14px;
+                    // padding-left: 20px;
                     line-height: 1;
                     color: #888;
                     transition: color 0.2s ease;
@@ -544,7 +545,7 @@ class DevConsole extends HTMLElement {
         const IsDevMode = DevFlags.dev === true;
 
         this.DevStatusElement.textContent =
-            IsDevMode ? "Mode: 🐸" : "Mode: 👤";
+            IsDevMode ? " ~ 🐸 DEV" : " ~ 👤 USER";
 
         this.DevStatusElement.classList.toggle(
             "enabled",
@@ -1050,7 +1051,9 @@ Print(message, type = "normal") {
     // ==============================================
 
     get Suggestions() {
-        return this.Commands;
+        return [...this.Commands].sort((A, B) =>
+            A.Name.localeCompare(B.Name)
+        );
     }
 
     UpdateSuggestions() {

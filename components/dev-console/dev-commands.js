@@ -250,7 +250,11 @@ export const DevCommands = [
 
             const Container = CreateListContainer();
 
-            for (const Command of Console.Commands) {
+            const SortedCommands = [...Console.Commands].sort((A, B) =>
+                A.Name.localeCompare(B.Name)
+            );
+
+            for (const Command of SortedCommands) {
                 const Icon = Command.DevOnly ? "🐸" : "👤";
 
                 const Line = CreateListLine();
