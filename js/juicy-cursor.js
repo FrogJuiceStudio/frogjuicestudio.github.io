@@ -1,4 +1,29 @@
 (function () {
+    // ============================================================
+    //  CONFIG — COLORS & AMOUNTS
+    // ============================================================
+
+    // Which cursor from cursor-designs.js to draw
+    const CURSOR_NAME = "carton";
+
+    // Colors (one color = solid, multiple = cycle through them)
+    const TRAIL_COLORS  = ["#ff86b3", "#ff9ec4"];
+    const SPLASH_COLORS = ["#ff86b3", "#ff86b3", "#ff9ec4"];
+    const HOVER_COLORS  = ["#ff86b3", "#ff86b3", "#ff9ec4"];
+
+    // Particle amounts
+    const SPLASH_COUNT = 30;        // particles per click
+    const HOVER_BURST  = 12;        // burst when first hovering a button
+    const HOVER_STREAM = 2;         // particles per hover tick
+    const HOVER_RATE   = 30;        // ms between hover ticks
+
+    // Trail lifetime (lower = lasts longer, higher = fades faster)
+    const TRAIL_DECAY  = 0.02;
+
+    // ============================================================
+    //  NO NEED TO EDIT BELOW
+    // ============================================================
+
     // ---- Create the particle canvas once ----
     const canvas = document.createElement("canvas");
     canvas.id = "juice-click-canvas";
@@ -17,22 +42,42 @@
     let trailPoints = [];
     let rafId = null;
 
-    // Custom cursor state
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     let mouseX = -100;
     let mouseY = -100;
     let cursorVisible = false;
     let cursorHover = false;
 
-    // Hide the native cursor on desktop (leave touch devices alone)
+    // ---- Hide native cursor on desktop (including Shadow DOM) ----
     if (!isTouch) {
+        const hideCss = `cursor: none !important;`;
+
         const style = document.createElement("style");
-        style.textContent = `
-            html, body, * {
-                cursor: none !important;
-            }
-        `;
+        style.textContent = `html, body, *, *::before, *::after { ${hideCss} }`;
         document.head.appendChild(style);
+
+        function patchShadowRoots(root) {
+            root.querySelectorAll("*").forEach(el => {
+                if (el.shadowRoot) {
+                    if (!el.shadowRoot.querySelector("style[data-juicy-cursor-hide]")) {
+                        const s = document.createElement("style");
+                        s.setAttribute("data-juicy-cursor-hide", "");
+                        s.textContent = `*, *::before, *::after { ${hideCss} }`;
+                        el.shadowRoot.appendChild(s);
+                    }
+                    patchShadowRoots(el.shadowRoot);
+                }
+            });
+        }
+
+        patchShadowRoots(document);
+        const shadowObserver = new MutationObserver(() => patchShadowRoots(document));
+        shadowObserver.observe(document.documentElement, {
+            childList: true,
+            subtree: true
+        });
+        window.addEventListener("load", () => patchShadowRoots(document));
+        setTimeout(() => patchShadowRoots(document), 1000);
     }
 
     function resize() {
@@ -101,31 +146,48 @@
         } catch (e) {}
     }
 
-    // ---- Colors (Frog Juice pink only) ----
-    const JUICE_COLORS = [
-        "#ff86b3", // carton pink
-        "#ff86b3",
-        "#ff9ec4"  // lighter pink highlight
-    ];
+    function pickColor(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
 
     // ---- Click Splash Particles ----
     function spawnJuice(x, y) {
-        const count = 16 + Math.floor(Math.random() * 10);
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < SPLASH_COUNT; i++) {
             const angle = Math.random() * Math.PI * 2;
-            const speed = 3 + Math.random() * 7;
+            const speed = 3 + Math.random() * 8;
             splashParticles.push({
                 x,
                 y,
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                r: 2 + Math.random() * 4,
-                color: JUICE_COLORS[Math.floor(Math.random() * JUICE_COLORS.length)],
+                r: 2 + Math.random() * 4.5,
+                color: pickColor(SPLASH_COLORS),
                 life: 1,
                 decay: 0.012 + Math.random() * 0.012,
                 stretch: 0.6 + Math.random() * 0.8
             });
         }
+        if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    // ---- Hover Sprinkle Particles ----
+    function spawnHoverSprinkle(x, y) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 10 + Math.random() * 16;
+        const speed = 0.8 + Math.random() * 2.2;
+
+        splashParticles.push({
+            x: x + Math.cos(angle) * dist,
+            y: y + Math.sin(angle) * dist,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.6,
+            r: 1.2 + Math.random() * 2.2,
+            color: pickColor(HOVER_COLORS),
+            life: 0.85,
+            decay: 0.02 + Math.random() * 0.015,
+            stretch: 0.5 + Math.random() * 0.5
+        });
+
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
@@ -137,8 +199,8 @@
             vx: 0,
             vy: 0,
             life: 1,
-            decay: 0.04,
-            color: trailPoints.length % 2 === 0 ? "#ff86b3" : "#ff9ec4",
+            decay: TRAIL_DECAY,
+            color: TRAIL_COLORS[trailPoints.length % TRAIL_COLORS.length],
             width: 9
         });
 
@@ -149,92 +211,31 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    // ---- Draw Custom Cursor (Pink Juice Carton) ----
-    function drawCursor(x, y) {
-        if (isTouch || !cursorVisible) return;
+    // ---- Interactive hover detection (works through Shadow DOM) ----
+    const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, [role='button'], .hud-button, .username, .close-button";
 
-        const scale = cursorHover ? 1.15 : 1;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-
-        // Drop shadow / glow
-        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 3;
-
-        // Carton body (pink)
-        ctx.fillStyle = "#ff86b3";
-        ctx.strokeStyle = "#141414";
-        ctx.lineWidth = 2;
-        ctx.lineJoin = "round";
-
-        // Main box
-        ctx.beginPath();
-        ctx.moveTo(-8, -6);
-        ctx.lineTo(7, -6);
-        ctx.lineTo(9, 11);
-        ctx.lineTo(-6, 11);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Top flap (slightly lighter)
-        ctx.fillStyle = "#ff9ec4";
-        ctx.beginPath();
-        ctx.moveTo(-8, -6);
-        ctx.lineTo(-11, -10);
-        ctx.lineTo(4, -10);
-        ctx.lineTo(7, -6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Straw
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(2, -10);
-        ctx.lineTo(4, -16);
-        ctx.lineTo(9, -18);
-        ctx.stroke();
-
-        ctx.strokeStyle = "#141414";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(2, -10);
-        ctx.lineTo(4, -16);
-        ctx.lineTo(9, -18);
-        ctx.stroke();
-
-        // Little frog face on the carton (green spot)
-        ctx.fillStyle = "#00e67a";
-        ctx.beginPath();
-        ctx.arc(-0.5, 4, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#141414";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Frog eyes
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(-2, 2.5, 1.1, 0, Math.PI * 2);
-        ctx.arc(1, 2.5, 1.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#141414";
-        ctx.beginPath();
-        ctx.arc(-2, 2.5, 0.5, 0, Math.PI * 2);
-        ctx.arc(1, 2.5, 0.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
+    function isInteractiveTarget(event) {
+        const path = event.composedPath ? event.composedPath() : [];
+        for (const el of path) {
+            if (!el || !el.matches) continue;
+            if (el === document.body || el === document.documentElement || el === window) break;
+            if (el.matches(INTERACTIVE_SELECTOR)) return true;
+        }
+        return false;
     }
 
-    function tick() {
+    let lastHoverSprinkle = 0;
+
+    function tick(now) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Spawn stream of sprinkles while hovering buttons
+        if (cursorHover && cursorVisible && now - lastHoverSprinkle > HOVER_RATE) {
+            lastHoverSprinkle = now;
+            for (let i = 0; i < HOVER_STREAM; i++) {
+                spawnHoverSprinkle(mouseX, mouseY);
+            }
+        }
 
         // ---- Draw splash particles ----
         for (let i = splashParticles.length - 1; i >= 0; i--) {
@@ -292,8 +293,10 @@
         }
         ctx.globalAlpha = 1;
 
-        // ---- Draw custom cursor on top ----
-        drawCursor(mouseX, mouseY);
+        // ---- Draw the selected cursor ----
+        if (!isTouch && cursorVisible && window.JUICY_CURSORS?.[CURSOR_NAME]) {
+            window.JUICY_CURSORS[CURSOR_NAME](ctx, mouseX, mouseY, cursorHover ? 1.15 : 1);
+        }
 
         if (splashParticles.length > 0 || trailPoints.length > 0 || cursorVisible) {
             rafId = requestAnimationFrame(tick);
@@ -308,6 +311,13 @@
         mouseY = event.clientY;
         cursorVisible = !isTouch;
 
+        const wasHover = cursorHover;
+        cursorHover = isInteractiveTarget(event);
+
+        if (cursorHover && !wasHover) {
+            for (let i = 0; i < HOVER_BURST; i++) spawnHoverSprinkle(mouseX, mouseY);
+        }
+
         addTrailPoint(event.clientX, event.clientY);
 
         if (!rafId) rafId = requestAnimationFrame(tick);
@@ -320,14 +330,10 @@
         spawnJuice(event.clientX, event.clientY);
     }, { passive: true });
 
-    // Scale cursor slightly when hovering over interactive elements
-    document.addEventListener("pointerover", function (event) {
-        cursorHover = !!event.target.closest("button, a, input, select, textarea, [role='button'], .hud-button");
-    }, { passive: true });
-
     // Hide cursor if pointer leaves the window
     document.addEventListener("pointerleave", function () {
         cursorVisible = false;
+        cursorHover = false;
     });
     document.addEventListener("pointerenter", function () {
         cursorVisible = !isTouch;
