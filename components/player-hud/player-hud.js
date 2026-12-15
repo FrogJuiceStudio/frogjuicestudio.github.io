@@ -183,6 +183,8 @@ class PlayerHUD extends HTMLElement {
         window.removeEventListener("resize", this.handleResize);
         document.removeEventListener("keydown", this.handleKeydown);
         window.removeEventListener("message", this.handleMessage);
+
+        if (this._avatarRaf) cancelAnimationFrame(this._avatarRaf);
     }
 
 
@@ -229,7 +231,7 @@ class PlayerHUD extends HTMLElement {
         this.usernameText = this.shadowRoot.getElementById("usernameText");
         this.usernameInput = this.shadowRoot.getElementById("usernameInput");
 
-        this.editButton = this.shadowRoot.getElementById("editNameButton");
+        this.editButton = this.shadowRoot.getElementById("editNameButton"); // may be null (pencil removed)
         this.saveButton = this.shadowRoot.getElementById("saveNameButton");
         this.cancelButton = this.shadowRoot.getElementById("cancelNameButton");
 
@@ -250,9 +252,11 @@ class PlayerHUD extends HTMLElement {
 
         });
 
-        this.editButton.addEventListener("click", () => {
-            this.openNameEditor();
-        });
+        if (this.editButton) {
+            this.editButton.addEventListener("click", () => {
+                this.openNameEditor();
+            });
+        }
 
         this.saveButton.addEventListener("click", () => {
             this.saveUsername();
@@ -373,7 +377,7 @@ class PlayerHUD extends HTMLElement {
         this.usernameInput.value = this.usernameText.textContent;
 
         this.usernameText.style.display = "none";
-        this.editButton.style.display = "none";
+        if (this.editButton) this.editButton.style.display = "none";
 
         this.usernameInput.style.display = "block";
         this.saveButton.style.display = "inline-block";
@@ -389,7 +393,7 @@ class PlayerHUD extends HTMLElement {
         this.editingUsername = false;
 
         this.usernameText.style.display = "inline";
-        this.editButton.style.display = "inline-block";
+        if (this.editButton) this.editButton.style.display = "inline-block";
 
         this.usernameInput.style.display = "none";
         this.saveButton.style.display = "none";
