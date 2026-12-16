@@ -1,5 +1,6 @@
 <main class="player-hud" id="playerHUD">
 
+    <!-- HUD BUTTONS -->
     <div class="button-row">
         <button class="hud-button" type="button" data-panel="trophies" title="Trophies">
             <span class="hud-icon">🏆</span><span class="hud-label">Trophies</span>
@@ -15,25 +16,31 @@
         </button>
     </div>
 
+    <!-- AVATAR -->
     <div class="avatar" role="img" aria-label="Avatar placeholder"></div>
 
+    <!-- USERNAME -->
     <div class="username" id="usernameBox">
         <span id="usernameText">Username</span>
-
         <input id="usernameInput"
             type="text"
             maxlength="20"
             aria-label="New username"
             style="display:none;">
-
         <button id="saveNameButton" type="button"
             title="Save username" style="display:none;">✓</button>
-
         <button id="cancelNameButton" type="button"
             title="Cancel editing" style="display:none;">×</button>
     </div>
 
 </main>
+
+
+<!-- Backdrop that closes panels on outside click -->
+<div class="panel-backdrop" id="panelBackdrop"></div>
+
+
+<!-- POPUP PANELS -->
 
 <!-- TROPHIES -->
 <section class="panel" id="panel-trophies">
@@ -50,7 +57,6 @@
         <span>Saving</span>
         <button class="close-button" type="button">×</button>
     </header>
-
     <div class="panel-content">
         <!-- save-panel.html gets loaded here -->
     </div>
@@ -65,39 +71,3 @@
     <div class="panel-content"></div>
 </section>
 
-
-<!-- JAVASCRIPT -->
-<script>
-document.addEventListener("click", async function(event) {
-
-    if (!event.target.closest('[data-panel="saving"]')) return;
-
-    const container = document.querySelector(
-        "#panel-saving .panel-content"
-    );
-
-    console.log("Saving button clicked!");
-    console.log("Container:", container);
-
-    try {
-        const response = await fetch("./save-panel.html");
-
-        console.log("Fetch status:", response.status);
-
-        if (!response.ok) {
-            throw new Error("File not found!");
-        }
-
-        const html = await response.text();
-
-        console.log("Loaded HTML:", html);
-
-        container.innerHTML = html;
-
-    } catch (error) {
-        console.error("ERROR:", error);
-        container.innerHTML = "ERROR: " + error.message;
-    }
-
-});
-</script>

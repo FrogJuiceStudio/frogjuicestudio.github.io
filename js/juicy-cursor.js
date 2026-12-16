@@ -3,7 +3,7 @@
     //  CONFIG — COLORS & AMOUNTS
     // ============================================================
 
-    const CURSOR_NAME = "carton";
+    const CURSOR_NAME = "pinkPointer";
 
     const TRAIL_COLORS  = ["#ff86b3", "#ff9ec4"];
     const SPLASH_COLORS = ["#ff86b3", "#ff86b3", "#ff9ec4"];
@@ -15,6 +15,42 @@
     const HOVER_RATE   = 30;
 
     const TRAIL_DECAY  = 0.04;
+
+    // Rotational shake config
+    const SHAKE_ANGLE = 0.32;      // max rotation in radians (~18 degrees)
+    const SHAKE_SPEED = 0 //0.012;     // radians per ms (slower wobble)
+
+    // Global cursor size multiplier
+    const CURSOR_SCALE = 1.1;
+
+    // Hover word particles (the floating "click" words)
+    const HOVER_WORD = "click";
+    const HOVER_WORD_COUNT = 1;      // words spawned on hover enter
+    const HOVER_WORD_STREAM = 1;     // words spawned per hover stream tick
+    const HOVER_WORD_COLORS = ["#ff86b3", "#ff9ec4"];
+    const HOVER_WORD_SIZE_MIN = 10.5;
+    const HOVER_WORD_SIZE_MAX = 12;
+    const HOVER_WORD_COOLDOWN = 400; // ms between word spawns (applies to stream too)
+    const HOVER_WORD_LIFE = 1.5;
+    const HOVER_WORD_DECAY_MIN = 0.010;
+    const HOVER_WORD_DECAY_MAX = 0.016;
+
+    // Word spawn force (initial speed range, pixels/frame)
+    const HOVER_WORD_SPEED_MIN = 0.25;
+    const HOVER_WORD_SPEED_MAX = 0.85;
+    const HOVER_WORD_DIST_MIN = 8;
+    const HOVER_WORD_DIST_MAX = 18;
+
+    // Hover label (text below cursor)
+    const HOVER_LABEL_ENABLED = false;   // set to false to disable the label below the cursor
+    const HOVER_LABEL_FONT_SIZE = 13;
+    const HOVER_LABEL_FONT_FAMILY = "Arial, sans-serif";
+    const HOVER_LABEL_COLOR = "#ff86b3";
+    const HOVER_LABEL_OFFSET_Y = 26;   // px below cursor
+    const HOVER_LABEL_PADDING_X = 8;
+    const HOVER_LABEL_PADDING_Y = 4;
+    const HOVER_LABEL_BG = "rgba(0, 0, 0, 0.55)";
+    const HOVER_LABEL_RADIUS = 5;
 
     // ============================================================
     //  NO NEED TO EDIT BELOW
@@ -28,7 +64,7 @@
         width: "100%",
         height: "100%",
         pointerEvents: "none",
-        zIndex: "999999"
+        zIndex: "1000001"
     });
     document.body.appendChild(canvas);
 
@@ -43,6 +79,13 @@
     let cursorVisible = false;
     let cursorHover = false;
     let isOverUnity = false;
+
+    // Rotational shake state
+    let shakeTime = 0;
+    let shakeAngle = 0;
+
+    // Current hover label (for the text below the cursor)
+    let currentHoverLabel = "";
 
     // ---- Hide native cursor everywhere EXCEPT Unity player ----
     if (!isTouch) {
@@ -124,20 +167,28 @@
         const { player, frame } = getUnityParts();
         if (!player) return false;
 
-        // Active element inside the shadow root (iframe itself)
         const shadowActive = player.shadowRoot?.activeElement;
         if (shadowActive === frame) return true;
 
-        // Iframes can also steal focus from the main document:
-        // when an iframe inside a shadow root is focused, document.activeElement
-        // becomes the host (<unity-player>).
         if (document.activeElement === player) return true;
 
         return false;
     }
 
+    // ---- Boot screen detection ----
+    function getBootScreen() {
+        return document.querySelector("boot-screen");
+    }
+
+    function isBootScreenActive() {
+        const boot = getBootScreen();
+        if (!boot) return false;
+        // Once .hide is added the boot screen is fading out and the cursor
+        // can start reacting to the UI again.
+        return !boot.classList.contains("hide");
+    }
+
     function hideForUnity() {
-        if (isOverUnity) return;
         isOverUnity = true;
         cursorVisible = false;
         cursorHover = false;
@@ -226,6 +277,7 @@
             const angle = Math.random() * Math.PI * 2;
             const speed = 3 + Math.random() * 8;
             splashParticles.push({
+                kind: "dot",
                 x,
                 y,
                 vx: Math.cos(angle) * speed,
@@ -246,6 +298,7 @@
         const speed = 0.8 + Math.random() * 2.2;
 
         splashParticles.push({
+            kind: "dot",
             x: x + Math.cos(angle) * dist,
             y: y + Math.sin(angle) * dist,
             vx: Math.cos(angle) * speed,
@@ -255,6 +308,32 @@
             life: 0.85,
             decay: 0.02 + Math.random() * 0.015,
             stretch: 0.5 + Math.random() * 0.5
+        });
+
+        if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function spawnHoverWord(x, y) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = HOVER_WORD_DIST_MIN +
+            Math.random() * (HOVER_WORD_DIST_MAX - HOVER_WORD_DIST_MIN);
+        const speed = HOVER_WORD_SPEED_MIN +
+            Math.random() * (HOVER_WORD_SPEED_MAX - HOVER_WORD_SPEED_MIN);
+        const size = HOVER_WORD_SIZE_MIN +
+            Math.random() * (HOVER_WORD_SIZE_MAX - HOVER_WORD_SIZE_MIN);
+
+        splashParticles.push({
+            kind: "word",
+            text: HOVER_WORD,
+            x: x + Math.cos(angle) * dist,
+            y: y + Math.sin(angle) * dist,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.35,
+            r: size,
+            color: pickColor(HOVER_WORD_COLORS),
+            life: HOVER_WORD_LIFE,
+            decay: HOVER_WORD_DECAY_MIN +
+                Math.random() * (HOVER_WORD_DECAY_MAX - HOVER_WORD_DECAY_MIN)
         });
 
         if (!rafId) rafId = requestAnimationFrame(tick);
@@ -279,38 +358,71 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, [role='button'], .hud-button, .username, .close-button";
+    // UPDATED: added [data-game-card] and [data-game-id] so game cards
+    // count as interactive and get the same hover feedback as buttons/links.
+    const INTERACTIVE_SELECTOR =
+        "button, a, input, select, textarea, [role='button'], " +
+        ".hud-button, .username, .close-button, " +
+        "[data-game-card], [data-game-id], " +
+        ".game-tooltip-option:not(.disabled), [data-action]";
 
-    function isInteractiveTarget(event) {
+    function findInteractiveElement(event) {
         const path = event.composedPath ? event.composedPath() : [];
         for (const el of path) {
             if (!el || !el.matches) continue;
             if (el === document.body || el === document.documentElement || el === window) break;
-            if (el.matches(INTERACTIVE_SELECTOR)) return true;
+            if (el.matches(INTERACTIVE_SELECTOR)) return el;
         }
-        return false;
+        return null;
+    }
+
+    function isInteractiveTarget(event) {
+        return !!findInteractiveElement(event);
+    }
+
+    function getInteractiveLabel(event) {
+        const el = findInteractiveElement(event);
+        if (!el) return "";
+
+        // data-cursor-label override (optional)
+        if (el.getAttribute) {
+            const custom = el.getAttribute("data-cursor-label");
+            if (custom && custom.trim()) return custom.trim();
+        }
+
+        // title attribute
+        if (el.getAttribute) {
+            const title = el.getAttribute("title");
+            if (title && title.trim()) return title.trim();
+        }
+
+        // aria-label
+        if (el.getAttribute) {
+            const aria = el.getAttribute("aria-label");
+            if (aria && aria.trim()) return aria.trim();
+        }
+
+        // visible text content (collapsed)
+        if (el.textContent) {
+            const text = el.textContent.replace(/\s+/g, " ").trim();
+            if (text) return text;
+        }
+
+        // value for inputs
+        if (el.value && typeof el.value === "string" && el.value.trim()) {
+            return el.value.trim();
+        }
+
+        return "";
     }
 
     let lastHoverSprinkle = 0;
+    let lastHoverWord = 0;
 
-    function tick(now) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Hide custom cursor while Unity is focused OR pointer is over Unity
-        if (isOverUnity || isUnityFocused()) {
-            rafId = requestAnimationFrame(tick);
-            return;
-        }
-
-        if (cursorHover && cursorVisible && now - lastHoverSprinkle > HOVER_RATE) {
-            lastHoverSprinkle = now;
-            for (let i = 0; i < HOVER_STREAM; i++) {
-                spawnHoverSprinkle(mouseX, mouseY);
-            }
-        }
-
+    function drawParticles() {
         for (let i = splashParticles.length - 1; i >= 0; i--) {
             const p = splashParticles[i];
+
             p.x += p.vx;
             p.y += p.vy;
             p.vx *= 0.96;
@@ -322,9 +434,21 @@
                 continue;
             }
 
+            if (p.kind === "word") {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.font = `700 ${p.r}px Arial, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.restore();
+                continue;
+            }
+
             const angle = Math.atan2(p.vy, p.vx);
             const speed = Math.hypot(p.vx, p.vy);
-            const stretch = 1 + Math.min(speed * 0.12, 1.4) * p.stretch;
+            const stretch = 1 + Math.min(speed * 0.12, 1.4) * (p.stretch || 1);
 
             ctx.save();
             ctx.translate(p.x, p.y);
@@ -336,6 +460,84 @@
             ctx.fill();
             ctx.restore();
         }
+    }
+
+    // Draw the hovered element's label just below the cursor
+    function drawHoverLabel() {
+        if (!HOVER_LABEL_ENABLED) return;
+        if (!cursorHover || !cursorVisible || !currentHoverLabel) return;
+
+        ctx.save();
+        ctx.font = `700 ${HOVER_LABEL_FONT_SIZE}px ${HOVER_LABEL_FONT_FAMILY}`;
+
+        const text = currentHoverLabel;
+        const textWidth = ctx.measureText(text).width;
+        const boxW = textWidth + HOVER_LABEL_PADDING_X * 2;
+        const boxH = HOVER_LABEL_FONT_SIZE + HOVER_LABEL_PADDING_Y * 2;
+
+        // Center below the cursor
+        const boxX = mouseX - boxW / 2;
+        const boxY = mouseY + HOVER_LABEL_OFFSET_Y;
+
+        // Background pill
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = HOVER_LABEL_BG;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+            ctx.roundRect(boxX, boxY, boxW, boxH, HOVER_LABEL_RADIUS);
+        } else {
+            ctx.rect(boxX, boxY, boxW, boxH);
+        }
+        ctx.fill();
+
+        // Text
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = HOVER_LABEL_COLOR;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, mouseX, boxY + boxH / 2);
+
+        ctx.restore();
+    }
+
+    function tick(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Hide custom cursor while Unity is focused OR pointer is over Unity.
+        // The boot screen does NOT hide the cursor — it only suppresses the
+        // juicy reactions (handled in pointermove/pointerdown/tick below).
+        if (isOverUnity || isUnityFocused()) {
+            rafId = requestAnimationFrame(tick);
+            return;
+        }
+
+        const bootActive = isBootScreenActive();
+
+        // Update rotational shake angle
+        if (cursorHover && cursorVisible && !bootActive) {
+            shakeTime += 16;
+            shakeAngle = Math.sin(shakeTime * SHAKE_SPEED) * SHAKE_ANGLE;
+        } else {
+            shakeAngle = 0;
+        }
+
+        // Hover stream spawns (suppressed during boot)
+        if (!bootActive && cursorHover && cursorVisible && now - lastHoverSprinkle > HOVER_RATE) {
+            lastHoverSprinkle = now;
+
+            for (let i = 0; i < HOVER_STREAM; i++) {
+                spawnHoverSprinkle(mouseX, mouseY);
+            }
+
+            if (now - lastHoverWord > HOVER_WORD_COOLDOWN) {
+                lastHoverWord = now;
+                for (let i = 0; i < HOVER_WORD_STREAM; i++) {
+                    spawnHoverWord(mouseX, mouseY);
+                }
+            }
+        }
+
+        drawParticles();
 
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -363,8 +565,22 @@
         }
         ctx.globalAlpha = 1;
 
+        // Draw cursor: scale globally, rotate around pointer center
         if (!isTouch && cursorVisible && window.JUICY_CURSORS?.[CURSOR_NAME]) {
-            window.JUICY_CURSORS[CURSOR_NAME](ctx, mouseX, mouseY, cursorHover ? 1.15 : 1);
+            const totalScale = CURSOR_SCALE * (cursorHover && !bootActive ? 1.15 : 1);
+
+            ctx.save();
+            ctx.translate(mouseX, mouseY);
+            ctx.rotate(shakeAngle);
+            ctx.scale(totalScale, totalScale);
+            ctx.translate(-mouseX, -mouseY);
+            window.JUICY_CURSORS[CURSOR_NAME](ctx, mouseX, mouseY, 1);
+            ctx.restore();
+        }
+
+        // Draw the hover label below the cursor (suppressed during boot)
+        if (!bootActive) {
+            drawHoverLabel();
         }
 
         if (splashParticles.length > 0 || trailPoints.length > 0 || cursorVisible) {
@@ -388,20 +604,42 @@
         mouseY = event.clientY;
         cursorVisible = !isTouch;
 
-        const wasHover = cursorHover;
-        cursorHover = isInteractiveTarget(event);
+        const bootActive = isBootScreenActive();
 
-        if (cursorHover && !wasHover) {
-            for (let i = 0; i < HOVER_BURST; i++) spawnHoverSprinkle(mouseX, mouseY);
+        const wasHover = cursorHover;
+        // Don't treat anything as "hoverable" while the boot screen is up,
+        // so no burst/sprinkle/word feedback fires. The cursor is still drawn.
+        cursorHover = !bootActive && isInteractiveTarget(event);
+
+        if (cursorHover) {
+            currentHoverLabel = getInteractiveLabel(event);
+        } else {
+            currentHoverLabel = "";
         }
 
-        addTrailPoint(event.clientX, event.clientY);
+        if (cursorHover && !wasHover) {
+            shakeTime = 0;
+            for (let i = 0; i < HOVER_BURST; i++) spawnHoverSprinkle(mouseX, mouseY);
+
+            if (performance.now() - lastHoverWord > HOVER_WORD_COOLDOWN) {
+                lastHoverWord = performance.now();
+                for (let i = 0; i < HOVER_WORD_COUNT; i++) {
+                    spawnHoverWord(mouseX, mouseY);
+                }
+            }
+        }
+
+        // No trail during the boot screen — it would smear across the boot UI.
+        if (!bootActive) {
+            addTrailPoint(event.clientX, event.clientY);
+        }
 
         if (!rafId) rafId = requestAnimationFrame(tick);
     }, { passive: true });
 
     document.addEventListener("pointerdown", function (event) {
         if (isOverUnity || isUnityFocused()) return;
+        if (isBootScreenActive()) return;
         if (event.button !== 0 && event.pointerType === "mouse") return;
 
         playSquishSound();
@@ -411,13 +649,14 @@
     document.addEventListener("pointerleave", function () {
         cursorVisible = false;
         cursorHover = false;
+        currentHoverLabel = "";
     });
 
     document.addEventListener("pointerenter", function () {
         cursorVisible = !isTouch;
     });
 
-    // Show/hide when Unity focus changes (listen for focus events inside the shadow root too)
+    // Show/hide when Unity focus changes
     function bindUnityFocus() {
         const { player, frame } = getUnityParts();
         if (!player) return;

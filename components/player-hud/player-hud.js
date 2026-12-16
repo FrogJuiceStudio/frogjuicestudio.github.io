@@ -2,6 +2,22 @@
 // Available: "frog" | "carton" | "droplet" | "lotus"
 const AVATAR_NAME = "frog";
 
+// ---- HUD scale tuning ----
+// The responsive factor is computed from the viewport, clamped to
+// [HUD_SCALE_MIN, HUD_SCALE_MAX], and then multiplied by HUD_SCALE_MULTIPLIER.
+// Raise HUD_SCALE_MULTIPLIER to make the whole HUD bigger, lower it to shrink it.
+const HUD_SCALE_MULTIPLIER = 0.84;
+const HUD_SCALE_MIN = 0.25;
+const HUD_SCALE_MAX = 0.7;
+
+// Which file loads into which panel.
+// panel key = suffix of the panel's id (panel-<key>)
+const PANEL_FILES = {
+    trophies: "trophies-panel.html",
+    saving:   "save-panel.html",
+    loot:     "loot-panel.html"
+};
+
 class PlayerHUD extends HTMLElement {
 
     constructor() {
@@ -45,8 +61,12 @@ class PlayerHUD extends HTMLElement {
                 ${html}
             `;
 
-            // Load saving panel content
-            await this.loadSavePanel();
+            // Load all panel contents
+            await Promise.all(
+                Object.entries(PANEL_FILES).map(([panel, file]) =>
+                    this.loadPanelContent(panel, file)
+                )
+            );
 
             // Initialize HUD
             this.initialize();
@@ -65,30 +85,32 @@ class PlayerHUD extends HTMLElement {
     }
 
 
-    // LOAD SAVING PANEL
+    // LOAD PANEL CONTENT
+    // panelName: "trophies" | "saving" | "loot"  (matches panel id suffix)
+    // fileName:  e.g. "save-panel.html"
 
-    async loadSavePanel() {
+    async loadPanelContent(panelName, fileName) {
 
         const container = this.shadowRoot.querySelector(
-            "#panel-saving .panel-content"
+            `#panel-${panelName} .panel-content`
         );
 
         if (!container) return;
 
-        const url = new URL("./save-panel.html", import.meta.url);
+        const url = new URL("./" + fileName, import.meta.url);
 
         try {
             const response = await fetch(url);
 
             if (!response.ok) {
-                throw new Error("Could not load save-panel.html");
+                throw new Error(`Could not load ${fileName}`);
             }
 
             container.innerHTML = await response.text();
 
         } catch (error) {
-            console.error("Saving panel loading failed:", error);
-            container.textContent = "Could not load saving panel.";
+            console.error(`Panel "${panelName}" loading failed:`, error);
+            container.textContent = "Could not load panel content.";
         }
     }
 
@@ -216,13 +238,24 @@ class PlayerHUD extends HTMLElement {
         });
 
 
+        // PANEL CLOSE BUTTONS — close everything (panel + backdrop)
         this.shadowRoot.querySelectorAll(".close-button").forEach(button => {
 
             button.addEventListener("click", () => {
-                button.closest(".panel").classList.remove("open");
+                this.closeAllPanels();
             });
 
         });
+
+
+        // BACKDROP — clicking outside the panel closes everything
+        const backdrop = this.shadowRoot.getElementById("panelBackdrop");
+
+        if (backdrop) {
+            backdrop.addEventListener("click", () => {
+                this.closeAllPanels();
+            });
+        }
 
 
         // USERNAME EDITOR
@@ -332,15 +365,21 @@ class PlayerHUD extends HTMLElement {
 
         if (!this.hud) return;
 
-        const scale = Math.min(
+        // 1. Responsive factor from viewport, clamped to the base range
+        const responsive = Math.min(
             window.innerWidth / 1920,
             window.innerHeight / 1080
         ) * 5;
 
-        this.hud.style.setProperty(
-            "--hud-scale",
-            Math.max(0.25, Math.min(scale, 0.7))
+        const clamped = Math.max(
+            HUD_SCALE_MIN,
+            Math.min(responsive, HUD_SCALE_MAX)
         );
+
+        // 2. Apply the user-facing multiplier on top of the clamped value
+        const finalScale = clamped * HUD_SCALE_MULTIPLIER;
+
+        this.hud.style.setProperty("--hud-scale", finalScale);
     }
 
 
@@ -352,9 +391,15 @@ class PlayerHUD extends HTMLElement {
 
         const panel = this.shadowRoot.getElementById("panel-" + name);
 
-        if (panel) {
-            panel.classList.add("open");
-        }
+        if (!panel) return;
+
+        // Close any other open panel first
+        this.closeAllPanels();
+
+        panel.classList.add("open");
+
+        const backdrop = this.shadowRoot.getElementById("panelBackdrop");
+        if (backdrop) backdrop.classList.add("open");
     }
 
 
@@ -363,6 +408,9 @@ class PlayerHUD extends HTMLElement {
         this.shadowRoot.querySelectorAll(".panel.open").forEach(panel => {
             panel.classList.remove("open");
         });
+
+        const backdrop = this.shadowRoot.getElementById("panelBackdrop");
+        if (backdrop) backdrop.classList.remove("open");
     }
 
 
@@ -454,7 +502,6 @@ class PlayerHUD extends HTMLElement {
     }
 
 }
-
 
 // REGISTER COMPONENT
 

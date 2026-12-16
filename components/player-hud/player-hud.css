@@ -17,9 +17,9 @@
 
 .player-hud {
     position: fixed;
-    right: -60px;
+    right: calc(-40px * var(--hud-scale, 0.45));
     bottom: 0;
-    width: 420px;
+    width: 260px;
 
     display: flex;
     flex-direction: column;
@@ -63,16 +63,29 @@
     );
 }
 
-/* BUTTONS — right-aligned, raised above username, edge gap matches button gap */
+.player-hud::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: calc(40px / var(--hud-scale, 0.45));
+    pointer-events: auto;
+}
+
 .button-row {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap-reverse;
     justify-content: flex-end;
     align-items: flex-end;
-    gap: 7px;
-    width: 250px;
+    align-content: flex-end;
+
+    gap: 10px;
+
+    width: 100px;
     margin-bottom: -30px;
-    margin-right: 7px;
+    margin-right: 0px;
     position: relative;
     z-index: 3;
 
@@ -93,8 +106,8 @@
 
 .hud-button {
     position: relative;
-    width: 56px;
-    height: 56px;
+    width: 100%;
+    height: 70px;
     flex: 0 0 auto;
     padding: 0;
 
@@ -105,9 +118,14 @@
     gap: 8px;
 
     border-radius: 6px;
-    border: 1px solid #fff;
-    background: #000;
-    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.25);
 
     color: #fff;
     font-size: 24px;
@@ -118,7 +136,8 @@
         background 140ms ease,
         border-color 140ms ease,
         transform 140ms ease,
-        filter 140ms ease;
+        filter 140ms ease,
+        box-shadow 140ms ease;
 }
 
 .hud-button::before {
@@ -164,9 +183,14 @@
 }
 
 .hud-button:hover {
+    z-index: 10;
     transform: translateY(-3px);
     border-color: #8ae257;
+    background: rgba(0, 0, 0, 0.68);
     filter: brightness(1.2);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .hud-button:hover::before {
@@ -196,6 +220,15 @@
     image-rendering: crisp-edges;
     position: relative;
     z-index: 1;
+
+    /* Desaturated at rest, full color on HUD hover */
+    filter: saturate(0.35) brightness(0.9);
+    transition: filter 200ms ease;
+}
+
+.player-hud:hover .avatar img,
+.player-hud:hover .avatar canvas {
+    filter: saturate(1) brightness(1);
 }
 
 /* USERNAME — box hidden at rest, shown on HUD hover */
@@ -219,25 +252,28 @@
     box-shadow: none;
 
     color: #8ae257;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 700;
     overflow-wrap: anywhere;
     cursor: pointer;
 
     pointer-events: auto;
-    z-index: 10; /* above button-row (z-index: 3) */
+    z-index: 10;
 
     opacity: 1;
     visibility: visible;
 
+    /* Desaturated at rest, full color on HUD hover */
+    filter: saturate(0.35) brightness(0.9);
     transition:
         background 140ms ease,
         border-color 140ms ease,
         transform 140ms ease,
-        filter 140ms ease;
+        filter 140ms ease,
+        box-shadow 140ms ease,
+        backdrop-filter 140ms ease;
 }
 
-/* Popup text above username on hover */
 .username::before {
     content: "change username";
     position: absolute;
@@ -269,21 +305,27 @@
         border-color 140ms ease;
 }
 
-/* Show the black box + white border when hovering anywhere on the HUD */
 .player-hud:hover .username {
-    border-color: #fff;
-    background: #000;
+    border-color: rgba(255, 255, 255, 0.55);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.25);
+    filter: saturate(1) brightness(1);
 }
 
-/* Direct username hover: green border + lift */
 .player-hud .username:hover {
     transform: translateY(-3px);
     border-color: #8ae257;
-    background: #000;
+    background: rgba(0, 0, 0, 0.68);
     filter: brightness(1.2);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Popup shows when hovering username directly */
 .player-hud .username:hover::before {
     transform: translateX(-50%) scaleY(1);
     opacity: 1;
@@ -317,69 +359,249 @@
     outline: none;
 }
 
-/* POPUP WINDOWS */
+/* ============================================================
+   POPUP WINDOWS — frosted glass, content-sized
+   ============================================================ */
 
 .panel {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
 
     width: min(520px, calc(100vw - 24px));
-    height: min(360px, calc(100vh - 24px));
+    max-height: calc(100vh - 48px);
 
-    display: none;
-    color: white;
+    display: flex;
+    flex-direction: column;
 
-    background: rgba(45, 65, 85, 0.88);
-    border: 2px solid rgba(230, 240, 255, 0.65);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    color: #f2f2f5;
+    font-family: Arial, sans-serif;
 
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    /* Frosted glass shell */
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.35),
+        0 24px 64px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
 
     z-index: 1000;
-    pointer-events: auto;
+    pointer-events: none;
+    overflow: hidden;
+
+    /* Closed state */
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.94);
+    visibility: hidden;
+
+    transition:
+        opacity 220ms ease,
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0ms linear 280ms;
 }
 
 .panel.open {
-    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    visibility: visible;
+    pointer-events: auto;
+
+    transition:
+        opacity 220ms ease,
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0ms linear 0ms;
 }
 
+/* Light refraction line across the very top */
+.panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.75) 50%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Soft white glow at the top-left corner */
+.panel::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -20%;
+    width: 70%;
+    height: 70%;
+    background: radial-gradient(
+        circle at 30% 30%,
+        rgba(255, 255, 255, 0.18) 0%,
+        transparent 60%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Header */
+
 .panel-header {
-    height: 52px;
-    padding: 0 12px 0 18px;
+    position: relative;
+    flex: 0 0 auto;
+    height: 54px;
+    padding: 0 14px 0 22px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    background: rgba(0, 0, 0, 0.22);
-    font-size: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+
+    font-size: 14px;
     font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #f2f2f5;
+
+    z-index: 1;
 }
+
+.panel-header::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 18px;
+    bottom: 18px;
+    width: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+    opacity: 0.9;
+}
+
+/* Close button */
 
 .close-button {
     width: 34px;
     height: 34px;
-    border: 1px solid rgba(255,255,255,.55);
-    background: rgba(255,255,255,.15);
-    color: white;
-    font-size: 23px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f2f2f5;
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
+
+    display: grid;
+    place-items: center;
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    transition:
+        background 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        transform 140ms ease,
+        box-shadow 140ms ease;
 }
 
 .close-button:hover {
-    background: rgba(255,255,255,.3);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #fff;
+    transform: rotate(90deg);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
 }
 
+.close-button:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 2px;
+}
+
+/* Content area */
+
 .panel-content {
-    height: calc(100% - 52px);
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
+    padding: 18px;
+    z-index: 1;
+}
+
+.panel-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.panel-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.38);
 }
 
 @media (max-width: 500px) {
     .panel {
         width: calc(100vw - 20px);
+        max-height: calc(100vh - 40px);
     }
+
+    .panel-content {
+        padding: 14px;
+    }
+}
+
+/* Backdrop that catches outside clicks */
+.panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: transparent;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+
+    transition:
+        opacity 220ms ease,
+        visibility 0ms linear 220ms,
+        backdrop-filter 220ms ease,
+        -webkit-backdrop-filter 220ms ease;
+}
+
+.panel-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    background: rgba(0, 0, 0, 0.25);
+
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+
+    transition:
+        opacity 220ms ease,
+        visibility 0ms linear 0ms,
+        backdrop-filter 220ms ease,
+        -webkit-backdrop-filter 220ms ease;
 }
