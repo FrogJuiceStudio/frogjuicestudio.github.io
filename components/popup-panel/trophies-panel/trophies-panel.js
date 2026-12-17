@@ -1,129 +1,230 @@
-import { popupPanel } from "../popup-panel.js";
-// import { CONFIG } from "../../../js/config.js";
+
+import { popupPanel } from "popup-panel";
 import { CONFIG } from "config";
 
-const STORAGE_KEY = CONFIG.SAVEDATA_KEY;   // ← change if your save key is different
+const STORAGE_KEY = CONFIG.SAVEDATA_KEY;
 
-// Build the panel and register it
+// --------------------------------------------------
+// Create popup
+// --------------------------------------------------
+
 const panel = document.createElement("popup-panel");
-panel.setAttribute("title", "Trophies");
-panel.setAttribute("src", new URL("./trophies-panel.html", import.meta.url).href);
-document.body.appendChild(panel);
 
+panel.setAttribute("title", "Trophies");
+panel.setAttribute(
+    "src",
+    new URL("./trophies-panel.html", import.meta.url).href
+);
+
+document.body.appendChild(panel);
 popupPanel.register("trophies", panel);
 
-panel.addEventListener("popup-panel-ready", () => {
-    render();
-}, { once: true });
+// --------------------------------------------------
+// State
+// --------------------------------------------------
 
+let activeTabId = "website";
+let isReady = false;
 
-// ---- Data ----
+// --------------------------------------------------
+// Save data
+// --------------------------------------------------
 
 function readSave() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-    } catch {
+        return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+        console.error("Could not read trophy save data:", error);
         return null;
     }
 }
 
+// --------------------------------------------------
+// Tabs
+// --------------------------------------------------
+
 function getTabs(save) {
-    const tabs = [];
+    const tabs = [
+        {
+            id: "website",
+            label: "Website",
+            achievements: Array.isArray(save?.websiteAchievements)
+                ? save.websiteAchievements
+                : []
+        }
+    ];
 
-    // Website achievements tab
-    tabs.push({
-        id: "website",
-        label: "Website",
-        achievements: save?.websiteAchievements || []
-    });
+    const games = Array.isArray(save?.games) ? save.games : [];
 
-    // One tab per game
-    (save?.games || []).forEach(game => {
+    games.forEach(game => {
+        if (!game || game.gameId == null) return;
+
+        const gameId = String(game.gameId);
+
         tabs.push({
-            id: `game:${game.gameId}`,
-            label: game.gameId,
-            achievements: game.achievements || []
+            id: `game:${gameId}`,
+            label: gameId,
+            image: `myGames/${encodeURIComponent(gameId)}/frame0000.png`,
+            achievements: Array.isArray(game.achievements)
+                ? game.achievements
+                : []
         });
     });
 
     return tabs;
 }
 
-// Pick an icon for an achievement based on its id — simple mapping
+// --------------------------------------------------
+// Achievement icons
+// --------------------------------------------------
+
 function iconFor(achievement) {
-    const id = (achievement.id || "").toLowerCase();
+    const id = String(achievement?.id || "").toLowerCase();
+
     if (id.includes("welcome")) return "🏆";
     if (id.includes("display")) return "👀";
     if (id.includes("egg") || id.includes("secret")) return "🥚";
     if (id.includes("play")) return "🎮";
     if (id.includes("complete")) return "✅";
+
     return "⭐";
 }
 
+// --------------------------------------------------
+// Progress
+// --------------------------------------------------
 
-// ---- Render ----
+function getProgress(achievements) {
+    const total = achievements.length;
 
-let activeTabId = null;
+    const unlocked = achievements.filter(
+        achievement => achievement.unlocked
+    ).length;
+
+    return {
+        total,
+        unlocked,
+        percentage: total > 0
+            ? (unlocked / total) * 100
+            : 0
+    };
+}
+
+// --------------------------------------------------
+// Rendering
+// --------------------------------------------------
 
 function render() {
-
     const root = panel.shadowRoot;
-    if (!root) return;
 
-    const tabsEl   = root.getElementById("trophyTabs");
-    const listEl   = root.getElementById("trophyList");
-    const emptyEl  = root.getElementById("trophyEmpty");
+    if (!root || !isReady) return;
+
+    const tabsEl = root.getElementById("trophyTabs");
+    const listEl = root.getElementById("trophyList");
+    const emptyEl = root.getElementById("trophyEmpty");
+
+    const progressText = root.getElementById("trophyProgressText");
+    const progressFill = root.getElementById("trophyProgressFill");
+
     if (!tabsEl || !listEl || !emptyEl) return;
 
     const save = readSave();
     const tabs = getTabs(save);
 
-    // If no tab is active yet, default to Website (first tab)
-    if (!activeTabId || !tabs.find(t => t.id === activeTabId)) {
+    // Keep selected tab if it still exists.
+    if (!tabs.some(tab => tab.id === activeTabId)) {
         activeTabId = tabs[0]?.id ?? null;
     }
 
-    // Render tabs
-    tabsEl.innerHTML = tabs.map(tab => {
-        const total = tab.achievements.length;
-        const unlocked = tab.achievements.filter(a => a.unlocked).length;
-        const count = total > 0 ? `${unlocked}/${total}` : "";
+    // --------------------------------------------------
+    // Active tab progress
+    // --------------------------------------------------
 
+    const activeTab = tabs.find(tab => tab.id === activeTabId);
+    const achievements = activeTab?.achievements || [];
+
+    const progress = getProgress(achievements);
+
+    if (progressText) {
+        progressText.textContent =
+            `${progress.unlocked} / ${progress.total} unlocked`;
+    }
+
+    if (progressFill) {
+        progressFill.style.width = `${progress.percentage}%`;
+    }
+
+    panel.setMeta(
+        progress.total > 0
+            ? `${progress.unlocked}/${progress.total}`
+            : ""
+    );
+
+    // --------------------------------------------------
+    // Render tabs
+    // --------------------------------------------------
+
+    tabsEl.innerHTML = tabs.map(tab => {
+        const tabProgress = getProgress(tab.achievements);
+        const selected = tab.id === activeTabId;
+
+        // Website tab
+        if (tab.id === "website") {
+            return `
+                <button
+                    type="button"
+                    class="trophy-tab website-tab ${selected ? "active" : ""}"
+                    data-tab="${escapeAttr(tab.id)}"
+                    role="tab"
+                    aria-selected="${selected}"
+                >
+                    <span class="website-tab-icon">🌐</span>
+                    <span>Website</span>
+                </button>
+            `;
+        }
+
+        // Game cover tab
         return `
-            <button type="button"
-                class="trophy-tab ${tab.id === activeTabId ? "active" : ""}"
+            <button
+                type="button"
+                class="trophy-tab game-tab ${selected ? "active" : ""}"
                 data-tab="${escapeAttr(tab.id)}"
                 role="tab"
-                aria-selected="${tab.id === activeTabId}">
-                ${escapeHtml(tab.label)}${count ? `<span class="tab-count">${count}</span>` : ""}
+                aria-label="${escapeAttr(tab.label)}"
+                aria-selected="${selected}"
+                title="${escapeAttr(tab.label)}"
+            >
+                <img
+                    class="game-tab-cover"
+                    src="${escapeAttr(tab.image)}"
+                    alt="${escapeAttr(tab.label)}"
+                    loading="lazy"
+                >
+
+                <span class="game-tab-count">
+                    ${tabProgress.unlocked}/${tabProgress.total}
+                </span>
             </button>
         `;
     }).join("");
 
-    // Wire tab clicks
-    tabsEl.querySelectorAll(".trophy-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const id = btn.dataset.tab;
-            if (id && id !== activeTabId) {
-                activeTabId = id;
-                render();
-            }
+    // Tab click events
+    tabsEl.querySelectorAll(".trophy-tab").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.tab;
+
+            if (!id || id === activeTabId) return;
+
+            activeTabId = id;
+            render();
         });
     });
 
-    // Render the active tab's achievements
-    const activeTab = tabs.find(t => t.id === activeTabId);
-    const achievements = activeTab?.achievements || [];
-
-    // Update header meta with the active tab's unlocked/total
-    if (achievements.length > 0) {
-        const unlocked = achievements.filter(a => a.unlocked).length;
-        panel.setMeta(`${unlocked}/${achievements.length}`);
-    } else {
-        panel.setMeta("");
-    }
+    // --------------------------------------------------
+    // Empty state
+    // --------------------------------------------------
 
     if (achievements.length === 0) {
         listEl.innerHTML = "";
@@ -133,40 +234,86 @@ function render() {
 
     emptyEl.hidden = true;
 
-    listEl.innerHTML = achievements.map(a => `
-        <li class="trophy-row ${a.unlocked ? "unlocked" : "locked"}">
-            <span class="trophy-icon" aria-hidden="true">${iconFor(a)}</span>
-            <span class="trophy-info">
-                <span class="trophy-name">${escapeHtml(a.title)}</span>
-                <span class="trophy-desc">${escapeHtml(a.description)}</span>
-            </span>
-            <span class="trophy-state">${a.unlocked ? "Unlocked" : "Locked"}</span>
-        </li>
-    `).join("");
+    // --------------------------------------------------
+    // Achievement rows
+    // --------------------------------------------------
+
+    listEl.innerHTML = achievements.map(achievement => {
+        const isUnlocked = Boolean(achievement.unlocked);
+
+        return `
+            <li class="trophy-row ${isUnlocked ? "unlocked" : "locked"}">
+
+                <span class="trophy-icon" aria-hidden="true">
+                    ${iconFor(achievement)}
+                </span>
+
+                <span class="trophy-info">
+
+                    <span class="trophy-name">
+                        ${escapeHtml(achievement.title || "Untitled achievement")}
+                    </span>
+
+                    <span class="trophy-description">
+                        ${escapeHtml(achievement.description || "")}
+                    </span>
+
+                </span>
+
+                <span class="trophy-state">
+                    ${isUnlocked ? "Unlocked" : "Locked"}
+                </span>
+
+            </li>
+        `;
+    }).join("");
 }
 
+// --------------------------------------------------
+// HTML escaping
+// --------------------------------------------------
 
-// ---- Helpers ----
-
-function escapeHtml(s) {
-    return String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
 }
 
-function escapeAttr(s) {
-    return escapeHtml(s);
+function escapeAttr(value) {
+    return escapeHtml(value);
 }
 
+// --------------------------------------------------
+// Initialization
+// --------------------------------------------------
 
-// ---- Public API ----
+panel.addEventListener("popup-panel-ready", () => {
+    isReady = true;
+    render();
+}, { once: true });
+
+// --------------------------------------------------
+// Public API
+// --------------------------------------------------
 
 export const trophiesPanel = {
     panel,
-    render,                          // re-render from current localStorage save
-    setActiveTab(tabId) {            // switch tab programmatically
+    render,
+
+    setActiveTab(tabId) {
         activeTabId = tabId;
-        render();
+
+        if (isReady) {
+            render();
+        }
+    },
+
+    getActiveTab() {
+        return activeTabId;
     }
 };
 

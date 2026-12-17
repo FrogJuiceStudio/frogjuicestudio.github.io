@@ -2,8 +2,9 @@
     const map = {
         "imports": {
             "config": "./js/config.js",
-            "savedata-defaults": "./json/FROGJUICE_SAVEDATAT_DEFAULTS.json",
-            "popup-panel": "./components/popup-panel/popup-panel.js"
+            "popup-panel": "./components/popup-panel/popup-panel.js",
+            "savedata-defaults": "./json/FROGJUICE_SAVEDATA_DEFAULTS.json",
+            "dev-flags": "./components/dev-console/dev-flags.js",
         }
     };
 

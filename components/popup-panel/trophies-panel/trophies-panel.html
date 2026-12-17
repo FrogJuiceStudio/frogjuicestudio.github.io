@@ -1,89 +1,216 @@
+
 <div class="trophy-panel">
+    <div class="trophy-progress">
+        <div class="progress-label">
+            <span>Current progress</span>
+            <span id="trophyProgressText">0 / 0 unlocked</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="trophyProgressFill"></div>
+        </div>
+    </div>
 
     <nav class="trophy-tabs" id="trophyTabs" role="tablist"></nav>
 
     <ul class="trophy-list" id="trophyList"></ul>
 
-    <p class="trophy-empty" id="trophyEmpty" hidden>No achievements yet.</p>
-
+    <p class="trophy-empty" id="trophyEmpty" hidden>
+        <span class="empty-icon">✨</span>
+        <strong>No achievements yet</strong>
+        <span>Your achievements will appear here as you play.</span>
+    </p>
 </div>
 
 <style>
     .trophy-panel {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        font-family: Arial, sans-serif;
+        gap: 18px;
+        width: 100%;
+        color: #fff;
     }
 
-    /* ---- Tabs ---- */
+    .trophy-progress {
+        padding: 14px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 14px;
+        background: rgba(255,255,255,0.045);
+        backdrop-filter: blur(12px);
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: rgba(255,255,255,0.75);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    #trophyProgressText {
+        color: #ff91bd;
+    }
+
+    .progress-track {
+        height: 9px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.1);
+    }
+
+    .progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ff91bd, #ffb8d5);
+        box-shadow: 0 0 12px rgba(255,145,189,0.5);
+        transition: width 0.3s ease;
+    }
+
+    /* Tabs */
 
     .trophy-tabs {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+        align-items: center;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 8px 2px 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,145,189,0.4) transparent;
+    }
+
+    .trophy-tabs::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .trophy-tabs::-webkit-scrollbar-thumb {
+        border-radius: 10px;
+        background: rgba(255,145,189,0.4);
     }
 
     .trophy-tab {
-        padding: 6px 12px;
-
-        border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(255, 255, 255, 0.03);
-        color: #b0b0bc;
-
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        white-space: nowrap;
-
+        flex-shrink: 0;
         cursor: pointer;
-
-        transition:
-            background 140ms ease,
-            border-color 140ms ease,
-            color 140ms ease,
-            transform 140ms ease;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.05);
+        transition: 0.2s ease;
     }
 
     .trophy-tab:hover {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(255, 255, 255, 0.25);
-        color: #f2f2f5;
+        border-color: rgba(255,145,189,0.65);
     }
 
     .trophy-tab.active {
-        background: rgba(255, 134, 179, 0.14);
-        border-color: #ff86b3;
-        color: #ff9ec4;
+        border-color: #ff91bd;
+        box-shadow: 0 0 12px rgba(255,145,189,0.25);
     }
 
-    .trophy-tab:focus-visible {
-        outline: 2px solid rgba(255, 255, 255, 0.7);
-        outline-offset: 2px;
+    /* Website tab */
+
+    .trophy-tabs .website-tab {
+        min-width: 76px;
+        height: 76px;
+        padding: 8px;
+        border-radius: 14px;
+        font-size: 12px;
+        font-weight: 800;
     }
 
-    /* Small count badge inside each tab */
-    .trophy-tab .tab-count {
-        margin-left: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0;
-        opacity: 0.75;
+    /* Game image tabs */
+
+    .trophy-tabs .game-tab {
+        position: relative;
+        display: block;
+        flex: 0 0 80px;
+
+        width: 80px;
+        height: 80px;
+        min-width: 80px;
+        min-height: 80px;
+
+        padding: 0;
+        margin: 0;
+
+        overflow: hidden;
+        box-sizing: border-box;
+
+        border-radius: 15px;
+        border: 2px solid rgba(255,255,255,0.12);
+
+        background: transparent;
+        font-size: 0;
+        line-height: 0;
     }
 
-    /* ---- Trophy list ---- */
+
+    .trophy-tabs .game-tab .game-tab-cover {
+        position: absolute;
+        top: 50%;
+        left: 38%;
+
+        display: block;
+        width: 200%;
+        height: 220%;
+
+        max-width: none;
+        max-height: none;
+
+        padding: 0;
+        margin: 0;
+
+        object-fit: cover;
+        object-position: center;
+
+        transform: translate(-50%, -50%);
+
+        border-radius: 13px;
+    }
+
+    .trophy-tabs .game-tab:hover {
+        transform: translateY(-4px) scale(1.03);
+        border-color: rgba(255,145,189,0.7);
+    }
+
+    .trophy-tabs .game-tab.active {
+        border-color: #ff91bd;
+        box-shadow:
+            0 0 12px rgba(255,145,189,0.4),
+            0 0 25px rgba(255,145,189,0.2);
+    }
+
+    /* Achievement counter */
+
+    .trophy-tabs .game-tab-count {
+        position: absolute;
+        right: 5px;
+        bottom: 5px;
+        z-index: 2;
+
+        padding: 5px 7px;
+        border-radius: 6px;
+
+        background: rgba(10,8,16,0.9);
+        color: #ffc0dc;
+
+        font-size: 10px;
+        line-height: normal;
+        font-weight: 800;
+
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+    }
+
+    /* Trophy list */
 
     .trophy-list {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        margin: 0;
+        gap: 10px;
         padding: 0;
+        margin: 0;
         list-style: none;
     }
 
@@ -91,96 +218,136 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 10px 12px;
-        border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.03);
-        transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+        padding: 13px;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 13px;
+        background: rgba(255,255,255,0.045);
+        backdrop-filter: blur(10px);
+        transition: 0.2s ease;
+        transition: transform 0.2s ease, border-color 0.2s ease;
     }
+
     .trophy-row:hover {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(255, 255, 255, 0.16);
-        transform: translateX(2px);
-    }
-
-    .trophy-icon {
-        flex: 0 0 auto;
-        width: 36px;
-        height: 36px;
-        display: grid;
-        place-items: center;
-        border-radius: 6px;
-        background: rgba(0, 0, 0, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        font-size: 18px;
-        line-height: 1;
-    }
-
-    .trophy-info {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .trophy-name {
-        font-size: 14px;
-        font-weight: 700;
-        color: #f2f2f5;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .trophy-desc {
-        font-size: 12px;
-        color: #9a9aa8;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .trophy-state {
-        flex: 0 0 auto;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        white-space: nowrap;
-    }
-
-    .trophy-row.locked { opacity: 0.55; }
-    .trophy-row.locked .trophy-icon { filter: grayscale(1) brightness(0.7); }
-    .trophy-row.locked .trophy-name { color: #b0b0bc; font-weight: 600; }
-    .trophy-row.locked .trophy-state {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        color: #9a9aa8;
+        transform: translateY(-3px);
     }
 
     .trophy-row.unlocked {
-        background: rgba(255, 134, 179, 0.06);
-        border-color: rgba(255, 134, 179, 0.28);
-    }
-    .trophy-row.unlocked .trophy-icon {
-        background: rgba(255, 134, 179, 0.12);
-        border-color: rgba(255, 134, 179, 0.4);
-        box-shadow: 0 0 12px rgba(255, 134, 179, 0.3);
-    }
-    .trophy-row.unlocked .trophy-state {
-        background: rgba(255, 134, 179, 0.18);
-        border: 1px solid rgba(255, 134, 179, 0.5);
-        color: #ff9ec4;
+        border-color: rgba(255,145,189,0.35);
+        background: rgba(255,145,189,0.075);
     }
 
+    .trophy-row.locked {
+        opacity: 0.55;
+    }
+
+    .trophy-icon {
+        display: flex;
+        flex: 0 0 42px;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.08);
+        font-size: 21px;
+
+        /* Locked trophies are grey */
+        filter: grayscale(1);
+        opacity: 0.45;
+    }
+
+    /* Unlocked trophies get their original colors */
+    .trophy-row.unlocked .trophy-icon {
+        background: rgba(255,145,189,0.16);
+        filter: grayscale(0);
+        opacity: 1;
+    }
+
+
+    .trophy-info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .trophy-name {
+        color: white;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .trophy-description {
+        color: rgb(175, 175, 175);
+        font-size: 11px;
+        font-weight: 200;
+        line-height: 1.35;
+    }
+
+
+    .trophy-state {
+        flex-shrink: 0;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.6);
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .trophy-row.unlocked .trophy-state {
+        background: rgba(255,145,189,0.16);
+        color: #ffb8d5;
+    }
+
+    /* Empty state */
+
     .trophy-empty {
-        margin: 8px 0 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 35px 15px;
+        border: 1px dashed rgba(255,255,255,0.15);
+        border-radius: 14px;
+        color: rgba(255,255,255,0.5);
         text-align: center;
-        font-size: 13px;
-        color: #9a9aa8;
-        font-style: italic;
+        font-size: 12px;
+    }
+
+    .trophy-empty[hidden] {
+        display: none;
+    }
+
+    .empty-icon {
+        font-size: 30px;
+    }
+
+    .trophy-empty strong {
+        color: white;
+        font-size: 14px;
+    }
+
+    @media (max-width: 420px) {
+        .trophy-row {
+            gap: 9px;
+            padding: 10px;
+        }
+
+        .trophy-icon {
+            flex-basis: 37px;
+            width: 37px;
+            height: 37px;
+            font-size: 18px;
+        }
+
+        .trophy-state {
+            padding: 4px 7px;
+            font-size: 8px;
+        }
     }
 </style>

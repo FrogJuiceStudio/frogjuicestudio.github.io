@@ -1,4 +1,4 @@
-import { CONFIG } from "../../js/config.js";
+import { CONFIG } from "config";
 
 const ICONS_URL = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css";
 const CSS_URL = new URL("./game-achievements.css", import.meta.url).href;

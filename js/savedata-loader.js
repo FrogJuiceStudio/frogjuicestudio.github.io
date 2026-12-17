@@ -1,4 +1,5 @@
-import { DevFlags } from "../components/dev-console/dev-flags.js";
+import { DevFlags } from "dev-flags";
+import { CONFIG } from "config";
 
 if (DevFlags.dev) {
     console.log("Dev mode enabled!");

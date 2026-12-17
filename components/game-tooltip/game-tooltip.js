@@ -1,3 +1,4 @@
+
 // Game tooltip: builds, shows and hides the popup menu for a game.
 // It knows nothing about covers or cards. The game container hooks in via initTooltip().
 
@@ -5,13 +6,12 @@ let activeGameId = "";
 let initialized = false;
 
 let handlers = {
-    // Is this click target part of the thing that owns the tooltip? (e.g. the game's cover)
     isInsideOwner: (target, gameId) => false,
-    // Called with the gameId when the page is clicked outside the owner
     onClickedOutside: (gameId) => {},
 };
 
 //#region PUBLIC API
+
 export function initTooltip(options = {}) {
     handlers = { ...handlers, ...options };
 
@@ -19,6 +19,7 @@ export function initTooltip(options = {}) {
     initialized = true;
 
     console.log("%c Add Click Listener", "color: lightyellow;");
+
     document.addEventListener("click", (e) => {
         if (!isTooltipActive()) return;
         if (handlers.isInsideOwner(e.target, activeGameId)) return;
@@ -39,6 +40,7 @@ export function showTooltip(game, x, y) {
 
 export function hideTooltip() {
     const existingTooltip = document.getElementById("gameTooltip");
+
     if (existingTooltip) {
         existingTooltip.remove();
         activeGameId = "";
@@ -46,7 +48,7 @@ export function hideTooltip() {
 }
 
 export function isTooltipActive() {
-    return activeGameId != "";
+    return activeGameId !== "";
 }
 
 export function getTooltipGameId() {
@@ -54,19 +56,24 @@ export function getTooltipGameId() {
 }
 
 export function isTooltipOpenFor(gameId) {
-    return gameId == activeGameId;
+    return gameId === activeGameId;
 }
+
 //#endregion
 
 //#region BUILD
+
 function buildTooltipElement(game, x, y) {
     const tooltip = document.createElement("div");
+
     tooltip.id = "gameTooltip";
+
     tooltip.innerHTML = `
         <div class="game-tooltip-title">
             <i class="bi bi-joystick"></i>
-            ${game.gameId}
+            ${escapeHtml(game.gameId)}
         </div>
+
         ${buildOptionsHTML(game)}
     `;
 
@@ -96,7 +103,8 @@ function buildOptionsHTML(game) {
     if (game.canBePlayed) {
         if (isPC) {
             options += `
-                <div class="game-tooltip-option play-now-option" data-action="play">
+                <div class="game-tooltip-option play-now-option"
+                     data-action="play">
                     <i class="bi bi-play-fill"></i>
                     Play
                 </div>
@@ -111,21 +119,21 @@ function buildOptionsHTML(game) {
         }
     }
 
-    if (true) {
-        options += `
-            <a class="game-tooltip-option" data-action="achievements">
-                <i class="bi bi-trophy"></i>
-                Achievements
-            </a>
-        `;
-    }
+    options += `
+        <a class="game-tooltip-option"
+           href="#"
+           data-action="achievements">
+            <i class="bi bi-trophy"></i>
+            Achievements
+        </a>
+    `;
 
     if (game.steamPage) {
         options += `
             <a class="game-tooltip-option"
-            href="${game.steamPage}"
-            target="_blank"
-            rel="noopener noreferrer">
+               href="${escapeHtml(game.steamPage)}"
+               target="_blank"
+               rel="noopener noreferrer">
                 <i class="bi bi-steam"></i>
                 Steam page
             </a>
@@ -135,9 +143,9 @@ function buildOptionsHTML(game) {
     if (game.itchPage) {
         options += `
             <a class="game-tooltip-option"
-            href="${game.itchPage}"
-            target="_blank"
-            rel="noopener noreferrer">
+               href="${escapeHtml(game.itchPage)}"
+               target="_blank"
+               rel="noopener noreferrer">
                 <i class="bi bi-controller"></i>
                 Itch.io page
             </a>
@@ -147,14 +155,45 @@ function buildOptionsHTML(game) {
     return options;
 }
 
-// Listeners instead of inline onclick strings, so game ids with quotes can't break them
 function bindOptions(tooltip, game) {
-    tooltip.querySelector('[data-action="play"]')?.addEventListener("click", () => {
-        document.querySelector("unity-player").start(game.gameId);
-    });
+    tooltip.querySelector('[data-action="play"]')
+        ?.addEventListener("click", () => {
+            document.querySelector("unity-player").start(game.gameId);
+        });
 
-    tooltip.querySelector('[data-action="achievements"]')?.addEventListener("click", () => {
-        document.querySelector("achievements-panel").show(game.gameId);
-    });
+    tooltip.querySelector('[data-action="achievements"]')
+        ?.addEventListener("click", (event) => {
+            event.preventDefault();
+
+            const trophies = window.trophiesPanel;
+
+            if (!trophies) {
+                console.error("Trophies panel has not been initialized.");
+                return;
+            }
+
+            trophies.setActiveTab(`game:${game.gameId}`);
+
+            window.dispatchEvent(new CustomEvent("open-panel", {
+                detail: { name: "trophies" }
+            }));
+
+            hideTooltip();
+        });
 }
+
+//#endregion
+
+//#region HELPERS
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
 //#endregion

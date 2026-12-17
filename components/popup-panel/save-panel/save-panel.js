@@ -1,4 +1,4 @@
-import { popupPanel } from "../popup-panel.js";
+import { popupPanel } from "popup-panel";
 
 const panel = document.createElement("popup-panel");
 panel.setAttribute("title", "Saving");
@@ -35,7 +35,7 @@ function wireSavingButtons() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "game-save.json";
+        link.download = "FROGJUICE_SAVEDATA.json";
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 

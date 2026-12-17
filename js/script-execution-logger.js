@@ -1,36 +1,30 @@
 (() => {
-        console.log("[SCRIPT LOGGER] Initialized!");
-    const originalAppendChild = Node.prototype.appendChild;
+    const loadedScripts = [];
 
-    Node.prototype.appendChild = function (element) {
-        if (element instanceof HTMLScriptElement) {
-            console.log("[SCRIPT ADDED]", element.src || "inline script");
-        }
-
-        return originalAppendChild.call(this, element);
-    };
-
-    const originalInsertBefore = Node.prototype.insertBefore;
-
-    Node.prototype.insertBefore = function (element, reference) {
-        if (element instanceof HTMLScriptElement) {
-            console.log("[SCRIPT INSERTED]", element.src || "inline script");
-        }
-
-        return originalInsertBefore.call(this, element, reference);
-    };
-
-        document.addEventListener("load", event => {
+    document.addEventListener("load", event => {
         if (event.target instanceof HTMLScriptElement) {
-                const filename = new URL(event.target.src).pathname.split("/").pop();
+            const filename = event.target.src
+                ? new URL(event.target.src).pathname.split("/").pop()
+                : "inline script";
 
-                console.log(`[SCRIPT LOADED] ${filename}`);
-        }
-        }, true);
-
-    document.addEventListener("error", event => {
-        if (event.target instanceof HTMLScriptElement) {
-            console.error("[SCRIPT FAILED]", event.target.src);
+            loadedScripts.push({
+                filename,
+                path: event.target.src || "inline",
+                type: event.target.type || "classic"
+            });
         }
     }, true);
+
+    window.addEventListener("load", () => {
+        console.groupCollapsed(
+            `%c[SCRIPT LOGGER] ${loadedScripts.length} scripts loaded`,
+            "color: #949494; font-weight: bold;"
+        );
+
+        loadedScripts.forEach(script => {
+            console.log(script.filename);
+        });
+
+        console.groupEnd();
+    });
 })();

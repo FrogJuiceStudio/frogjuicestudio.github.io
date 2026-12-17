@@ -1,5 +1,5 @@
 
-import { CONFIG } from "../../js/config.js";
+import { CONFIG } from "config";
 
 class AchievementNotification extends HTMLElement {
 
