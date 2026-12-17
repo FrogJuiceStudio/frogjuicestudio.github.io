@@ -20,11 +20,6 @@ panel.addEventListener("popup-panel-ready", () => {
 // ---- Data ----
 
 function readSave() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    console.log("key:", STORAGE_KEY);
-    console.log("raw:", raw);
-    console.log("parsed:", JSON.parse(raw || "null"));
-
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;

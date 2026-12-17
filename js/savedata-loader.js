@@ -1,7 +1,8 @@
+import { DevFlags } from "../components/dev-console/dev-flags.js";
 
-import { CONFIG } from "./config.js";
-
-
+if (DevFlags.dev) {
+    console.log("Dev mode enabled!");
+}
 InitLocalStorage().catch(error => {
     console.error("Savedata loader error:", error);
 });
@@ -26,7 +27,7 @@ async function InitLocalStorage() {
             JSON.stringify(template)
         );
 
-        if (CONFIG.DEBUG_ENABLED) {
+        if (DevFlags.debug) {
             console.log("Savedata initialized from template.");
         }
 
@@ -43,7 +44,7 @@ async function InitLocalStorage() {
         JSON.stringify(saved)
     );
 
-    if (CONFIG.DEBUG_ENABLED) {
+    if (DevFlags.debug) {
         console.log("Savedata successfully updated.");
     }
 }

@@ -49,3 +49,6 @@ export const DevFlags = new Proxy(
         }
     }
 );
+
+// Expose the module-backed flags to classic scripts such as boot-screen.js.
+window.DevFlags = DevFlags;

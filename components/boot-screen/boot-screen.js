@@ -113,8 +113,8 @@
   const isLocal = () => location.protocol === "file:";
   const shouldSkipBoot = () =>
     isLocal() &&
-    window.CONFIG !== undefined &&
-    window.CONFIG.SHOW_BOOTSCREEN !== true;
+    window.DevFlags !== undefined &&
+    window.DevFlags.bootscreen !== true;
 
   const randomBetween = (min, max) => min + Math.random() * (max - min);
 
