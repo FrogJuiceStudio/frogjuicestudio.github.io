@@ -1,5 +1,6 @@
 import { popupPanel } from "../popup-panel.js";
-import { CONFIG } from "../../../js/config.js";
+// import { CONFIG } from "../../../js/config.js";
+import { CONFIG } from "config";
 
 const STORAGE_KEY = CONFIG.SAVEDATA_KEY;   // ← change if your save key is different
 
