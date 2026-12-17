@@ -1,0 +1,46 @@
+<div class="saving-content">
+
+    <button type="button" id="downloadSaveButton" class="popup-button">
+        <span>⬇️ Download Save</span>
+        <span class="popup-button-tag">JSON</span>
+    </button>
+
+    <button type="button" id="uploadSaveButton" class="popup-button">
+        <span>⬆️ Upload Save</span>
+        <span class="popup-button-tag">JSON</span>
+    </button>
+
+    <input
+        type="file"
+        id="uploadSaveInput"
+        accept=".json,application/json"
+        hidden
+    >
+
+    <p id="savingStatus" aria-live="polite"></p>
+
+</div>
+
+<style>
+    .saving-content {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-family: Arial, sans-serif;
+    }
+
+    #savingStatus {
+        min-height: 20px;
+        margin: 2px 0 0;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        color: #ff9ec4;
+        opacity: 0;
+        transition: opacity 180ms ease;
+    }
+
+    #savingStatus:not(:empty) {
+        opacity: 1;
+    }
+</style>
