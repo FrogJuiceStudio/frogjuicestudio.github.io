@@ -43,7 +43,31 @@
           "unlocked": true
         },
         {
-          "id": "complete",
+          "id": "compaslete",
+          "title": "ggwp",
+          "description": "Complete the game.",
+          "unlocked": false
+        },
+        {
+          "id": "complsaete",
+          "title": "ggwp",
+          "description": "Complete the game.",
+          "unlocked": false
+        },
+        {
+          "id": "comffplete",
+          "title": "ggwp",
+          "description": "Complete the game.",
+          "unlocked": false
+        },
+        {
+          "id": "comaaadsplete",
+          "title": "ggwp",
+          "description": "Complete the game.",
+          "unlocked": false
+        },
+        {
+          "id": "comsplete",
           "title": "ggwp",
           "description": "Complete the game.",
           "unlocked": false

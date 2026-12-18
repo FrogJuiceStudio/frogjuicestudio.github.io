@@ -1,78 +1,56 @@
-import { DevFlags } from "dev-flags";
-import { CONFIG } from "config";
-
-if (DevFlags.dev) {
-    console.log("Dev mode enabled!");
-}
-InitLocalStorage().catch(error => {
-    console.error("Savedata loader error:", error);
+export const savedataReady = InitLocalStorage().catch(e => {
+    console.error("Savedata loader error:", e);
 });
 
 async function InitLocalStorage() {
-    // Load template
-    const response = await fetch(CONFIG.SAVEDATA_DEFAULTS_PATH);
+    // 1. load defaults
+    const res = await fetch(CONFIG.SAVEDATA_DEFAULTS_PATH);
+    if (!res.ok) throw new Error("Failed to load template.json");
+    const defaults = await res.json();
 
-    if (!response.ok) {
-        throw new Error("Failed to load template.json");
+    // 2. load storage (tolerate missing/corrupt)
+    let stored = null;
+    try {
+        const raw = localStorage.getItem(CONFIG.SAVEDATA_KEY);
+        stored = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        console.warn("Corrupt savedata, reinitializing from defaults.", e);
     }
 
-    const template = await response.json();
-
-    // Get existing localStorage data
-    const stored = localStorage.getItem(CONFIG.SAVEDATA_KEY);
-
-    // No savedata: initialize with full template
+    // First run: seed with defaults
     if (stored === null) {
-        localStorage.setItem(
-            CONFIG.SAVEDATA_KEY,
-            JSON.stringify(template)
-        );
-
-        if (DevFlags.debug) {
-            console.log("Savedata initialized from template.");
-        }
-
-        return;
+        localStorage.setItem(CONFIG.SAVEDATA_KEY, JSON.stringify(defaults));
+        return defaults;
     }
 
-    const saved = JSON.parse(stored);
+    // 3. backfill missing fields from defaults (stored wins)
+    BackfillMissing(stored, defaults);
 
-    FillMissingStorageFields(saved, template);
-
-    // Update localStorage
-    localStorage.setItem(
-        CONFIG.SAVEDATA_KEY,
-        JSON.stringify(saved)
-    );
-
-    if (DevFlags.debug) {
-        console.log("Savedata successfully updated.");
-    }
+    // 4. write back
+    localStorage.setItem(CONFIG.SAVEDATA_KEY, JSON.stringify(stored));
+    return stored;
 }
 
-// Fill missing fields recursively
-function FillMissingStorageFields(data, defaults) {
+// Copy keys from `defaults` into `stored` ONLY where stored is missing.
+// Objects recurse; arrays/primitives are copied whole if missing.
+function BackfillMissing(stored, defaults) {
     for (const key of Object.keys(defaults)) {
+        const d = defaults[key];
+        const s = stored[key];
 
-        if (
-            data[key] === undefined ||
-            data[key] === null
-        ) {
-            data[key] = defaults[key];
+        if (s === undefined || s === null) {
+            // missing → clone default in (avoid shared references)
+            stored[key] = structuredClone(d);
+            continue;
         }
 
-        else if (
-            typeof defaults[key] === "object" &&
-            defaults[key] !== null &&
-            !Array.isArray(defaults[key]) &&
-            typeof data[key] === "object" &&
-            data[key] !== null &&
-            !Array.isArray(data[key])
-        ) {
-            fillMissingFields(data[key], defaults[key]);
+        const bothPlainObjects =
+            d && s && typeof d === "object" && typeof s === "object" &&
+            !Array.isArray(d) && !Array.isArray(s);
+
+        if (bothPlainObjects) {
+            BackfillMissing(s, d);
         }
+        // else: stored value exists and types don't both recurse → keep stored
     }
-
-    return data;
 }
-
