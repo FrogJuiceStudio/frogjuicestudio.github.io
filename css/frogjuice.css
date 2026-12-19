@@ -1,8 +1,10 @@
-
 /*---------------------------------------
   CUSTOM PROPERTIES (VARIABLES)
 -----------------------------------------*/
 :root {
+  --frogjuice-pink: #ff72a6;
+  --frogjuice-green: #54e5c3;
+
   --white-color: #ffffff;
   --primary-color: #ff2f4f;
   --secondary-color: #ff427ebe;

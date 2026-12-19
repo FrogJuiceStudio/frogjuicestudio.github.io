@@ -3,14 +3,16 @@
     // ============================================================
     // CONFIG — COLORS & AMOUNTS
     // ============================================================
+    const FROGJUICE_PINK = getComputedStyle(document.documentElement).getPropertyValue("--frogjuice-pink").trim();
+    const FROGJUICE_GREEN = getComputedStyle(document.documentElement).getPropertyValue("--frogjuice-green").trim();
 
     const CURSOR_NAME = "pinkPointer";
 
     const TRAIL_COLORS  = ["#ff86b3", "#ff9ec4"];
-    const SPLASH_COLORS = ["#ff86b3", "#ff86b3", "#ff9ec4"];
-    const HOVER_COLORS  = ["#ff86b3", "#ff86b3", "#ff9ec4"];
+    const SPLASH_COLORS = [FROGJUICE_GREEN];
+    const HOVER_COLORS  = [FROGJUICE_PINK];
 
-    const SPLASH_COUNT = 30;
+    const SPLASH_COUNT = 20;
     const HOVER_BURST  = 12;
     const HOVER_STREAM = 2;
     const HOVER_RATE   = 30;
@@ -28,7 +30,8 @@
     const HOVER_WORD = "click";
     const HOVER_WORD_COUNT = 1;
     const HOVER_WORD_STREAM = 1;
-    const HOVER_WORD_COLORS = ["#ff86b3", "#ff9ec4"];
+    const HOVER_WORD_COLORS = [FROGJUICE_PINK];
+    // const HOVER_WORD_COLORS = ["#ff86b3", "#ff9ec4"];
     const HOVER_WORD_SIZE_MIN = 10.5;
     const HOVER_WORD_SIZE_MAX = 12;
     const HOVER_WORD_COOLDOWN = 400;
@@ -450,7 +453,7 @@
         function spawnJuice(x, y) {
             for (let i = 0; i < SPLASH_COUNT; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 3 + Math.random() * 8;
+                const speed = 1.5 + Math.random() * 4;
 
                 splashParticles.push({
                     kind: "dot",
