@@ -208,7 +208,7 @@ spawnAvatarParticles() {
     if (!ctx) return;
 
     // Play confetti launch sound
-    const confettiSound = new Audio("./audio/confetti.wav");
+    const confettiSound = new Audio("./sounds/confetti.wav");
     confettiSound.volume = 0.6;
     confettiSound.play().catch(error => {
         console.warn("Could not play confetti sound:", error);
@@ -386,6 +386,8 @@ spawnAvatarParticles() {
 
         this.editingUsername = true;
 
+        this.usernameBox.classList.add("is-editing");
+
         this.usernameInput.value = this.usernameText.textContent;
 
         this.usernameText.style.display = "none";
@@ -399,6 +401,8 @@ spawnAvatarParticles() {
 
     closeNameEditor() {
         this.editingUsername = false;
+
+        this.usernameBox.classList.remove("is-editing");
 
         this.usernameText.style.display = "inline";
         this.usernameInput.style.display = "none";

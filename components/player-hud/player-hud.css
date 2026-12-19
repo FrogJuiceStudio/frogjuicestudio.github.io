@@ -1,3 +1,4 @@
+
 /* ========================================
    REGION: PLAYER HUD
 ======================================== */
@@ -11,9 +12,11 @@
     display: block;
     font-family: Arial, sans-serif;
 }
+
 * {
     box-sizing: border-box;
 }
+
 /* ========================================
    REGION: PLAYER HUD CONTAINER
 ======================================== */
@@ -30,6 +33,7 @@
     isolation: isolate;
     pointer-events: auto;
 }
+
 /* ========================================
    REGION: BACKGROUND BLUR
 ======================================== */
@@ -45,6 +49,7 @@
     -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 0%, #000 28%, rgba(0,0,0,0.65) 52%, rgba(0,0,0,0.2) 75%, transparent 95%);
     mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 0%, #000 28%, rgba(0,0,0,0.65) 52%, rgba(0,0,0,0.2) 75%, transparent 95%);
 }
+
 .player-hud::after {
     content: "";
     position: absolute;
@@ -54,6 +59,7 @@
     height: calc(40px / var(--hud-scale, 0.45));
     pointer-events: auto;
 }
+
 /* ========================================
    REGION: BUTTON ROW
 ======================================== */
@@ -75,10 +81,12 @@
     visibility: hidden;
     transition: opacity 200ms ease, visibility 200ms ease;
 }
+
 .player-hud:hover .button-row {
     opacity: 1;
     visibility: visible;
 }
+
 /* ========================================
    REGION: HUD BUTTONS
 ======================================== */
@@ -105,6 +113,7 @@
     white-space: nowrap;
     transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
 }
+
 .hud-button::before {
     content: attr(title);
     position: absolute;
@@ -126,6 +135,7 @@
     pointer-events: none;
     transition: transform 180ms ease, opacity 140ms ease, border-color 140ms ease;
 }
+
 .hud-icon {
     flex: 0 0 auto;
     display: grid;
@@ -133,9 +143,11 @@
     font-size: 24px;
     line-height: 1;
 }
+
 .hud-label {
     display: none;
 }
+
 .hud-button:hover {
     z-index: 10;
     transform: translateY(-3px);
@@ -144,11 +156,13 @@
     filter: brightness(1.2);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 12px rgba(0,0,0,0.3);
 }
+
 .hud-button:hover::before {
     transform: translateX(-50%) scaleY(1);
     opacity: 1;
     border-color: #8ae257;
 }
+
 /* ========================================
    REGION: AVATAR
 ======================================== */
@@ -161,6 +175,7 @@
     cursor: pointer;
     transform-origin: bottom right;
 }
+
 .avatar img,
 .avatar canvas {
     right: -9px;
@@ -177,13 +192,12 @@
     transform-origin: bottom right;
     transition: filter 200ms ease;
 }
+
 .player-hud:hover .avatar img,
 .player-hud:hover .avatar canvas {
     filter: saturate(1) brightness(1);
 }
-/* ========================================
-   REGION: AVATAR SQUISH
-======================================== */
+
 /* ========================================
    REGION: AVATAR SQUISH
 ======================================== */
@@ -191,11 +205,13 @@
 .avatar canvas {
     transform-origin: center bottom;
 }
+
 .avatar.is-squishing img,
 .avatar.is-squishing canvas {
     animation: avatar-squish 380ms cubic-bezier(.3,1.5,.5,1);
     transform-origin: center bottom;
 }
+
 @keyframes avatar-squish {
     0% {
         transform: scale(1,1);
@@ -216,6 +232,7 @@
         transform: scale(1,1);
     }
 }
+
 /* ========================================
    REGION: COLORFUL PARTICLES
 ======================================== */
@@ -232,6 +249,7 @@
     box-shadow: 0 0 6px var(--particle-color), 0 0 12px var(--particle-color);
     animation: particle-explosion 750ms cubic-bezier(.15,.65,.35,1) forwards;
 }
+
 @keyframes particle-explosion {
     0% {
         opacity: 1;
@@ -246,13 +264,16 @@
         transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(0) rotate(220deg);
     }
 }
+
 /* ========================================
    REGION: USERNAME
 ======================================== */
 .username {
     position: absolute;
     bottom: 160px;
+    right: 65px;
     width: 50%;
+    max-width: calc((100vw - 24px) / var(--hud-scale, 0.45));
     min-height: 0;
     margin: 0;
     padding: 4px 8px;
@@ -274,8 +295,36 @@
     opacity: 1;
     visibility: visible;
     filter: saturate(0.35) brightness(0.9);
-    transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, filter 140ms ease, box-shadow 140ms ease, backdrop-filter 140ms ease;
+    transform-origin: right center;
+    transition:
+        width 250ms ease,
+        background 140ms ease,
+        border-color 140ms ease,
+        transform 140ms ease,
+        filter 140ms ease,
+        box-shadow 140ms ease,
+        backdrop-filter 140ms ease;
 }
+
+/* EXPANDED USERNAME EDITOR */
+.player-hud .username.is-editing,
+.player-hud .username.is-editing:hover {
+    width: min(520px, calc((100vw - 24px) / var(--hud-scale, 0.45)));
+    justify-content: flex-start;
+    transform: none;
+    border-color: #8ae257;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    filter: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.username.is-editing::before {
+    display: none;
+}
+
+
 .username::before {
     content: "change username";
     position: absolute;
@@ -298,6 +347,7 @@
     z-index: 20;
     transition: transform 180ms ease, opacity 140ms ease, border-color 140ms ease;
 }
+
 .player-hud:hover .username {
     border-color: rgba(255,255,255,0.55);
     background: rgba(0,0,0,0.55);
@@ -306,6 +356,7 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 8px rgba(0,0,0,0.25);
     filter: saturate(1) brightness(1);
 }
+
 .player-hud .username:hover {
     transform: translateY(-3px);
     border-color: #8ae257;
@@ -313,15 +364,21 @@
     filter: brightness(1.2);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 12px rgba(0,0,0,0.3);
 }
+
 .player-hud .username:hover::before {
     transform: translateX(-50%) scaleY(1);
     opacity: 1;
     border-color: #8ae257;
 }
+
 #usernameText {
     text-align: center;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
+
 .username button {
     flex-shrink: 0;
     border: none;
@@ -331,17 +388,45 @@
     font-size: 14px;
     padding: 2px;
 }
+
+/* ========================================
+   REGION: USERNAME INPUT
+======================================== */
 #usernameInput {
-    width: 80px;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
-    padding: 3px 4px;
-    font-size: 13px;
+
+    width: 150px;
+    min-width: 0;
+    padding: 7px 9px;
+    font-family: inherit;
+    font-size: 18px;
     font-weight: bold;
-    color: #222;
-    border: 2px solid #ffda55;
-    background: white;
+    color: #fff;
+    caret-color: #8ae257;
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.68);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 8px rgba(0,0,0,0.25);
     outline: none;
+    transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
+
+#usernameInput:focus {
+    color: #fff;
+    border-color: #8ae257;
+    background: rgba(0,0,0,0.75);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 8px rgba(138,226,87,0.2);
+}
+
+#usernameInput::selection {
+    color: #000;
+    background: #8ae257;
+}
+
 /* ========================================
    REGION: REDUCED MOTION
 ======================================== */
@@ -350,6 +435,7 @@
     .avatar.is-squishing canvas {
         animation: none;
     }
+
     .avatar-particle {
         animation: none;
         display: none;
